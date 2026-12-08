@@ -40,7 +40,31 @@ kgb 운동 기록사이트
         }
     </script>
     <style>
-        body {
+        body 
+        <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyCM1WvxV9eoFfevowhbvmBKsO0q_3t7Drg",
+    authDomain: "kgb-66349.firebaseapp.com",
+    projectId: "kgb-66349",
+    storageBucket: "kgb-66349.firebasestorage.app",
+    messagingSenderId: "1055270765218",
+    appId: "1:1055270765218:web:dc8df6bb60771a3ea14dfb",
+    measurementId: "G-ZN9KGTWWD5"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+        {
             background-color: #0B132B;
             color: #F3F4F6;
             font-family: 'Inter', 'Noto Sans KR', sans-serif;
