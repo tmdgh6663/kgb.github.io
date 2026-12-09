@@ -52,7 +52,6 @@
 </head>
 <body class="antialiased selection:bg-orange-500 selection:text-white">
 
-  <!-- KGB 방패 엠블럼 SVG 템플릿용 -->
   <template id="kgb-emblem-template">
     <svg viewBox="0 0 120 120" class="w-full h-full" aria-label="KGB Basketball Emblem">
       <rect width="120" height="120" rx="24" fill="#F5C518" />
@@ -83,13 +82,11 @@
         </p>
       </div>
 
-      <!-- 자동 로그인 확인 스피너 -->
       <div id="auth-checking" class="mt-7 py-6 flex flex-col items-center justify-center gap-3 text-slate-300 text-sm">
         <div class="w-8 h-8 border-4 border-orange-500/30 border-t-orange-500 rounded-full animate-spin"></div>
         <span>Google 자동 로그인 상태를 확인하고 있습니다...</span>
       </div>
 
-      <!-- Google 로그인 버튼 영역 -->
       <div id="auth-login-box" class="hidden mt-7 space-y-3">
         <button id="btn-google-login" type="button" onclick="handleGoogleLogin()"
           class="w-full py-3.5 px-4 rounded-2xl bg-white text-slate-900 font-bold text-sm flex items-center justify-center gap-3 shadow-md hover:bg-slate-100 transition">
@@ -118,7 +115,6 @@
         </div>
       </div>
 
-      <!-- 로스터 합류 (최초 온보딩) 폼 -->
       <div id="onboarding-box" class="hidden mt-6 space-y-4">
         <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-3.5 flex items-center justify-between">
           <div class="min-w-0">
@@ -165,7 +161,6 @@
 
   <!-- 메인 앱 -->
   <div id="main-app" class="hidden min-h-screen pb-16">
-    <!-- 상단 헤더 -->
     <header class="sticky top-0 z-30 bg-[#0b132b]/90 backdrop-blur-md border-b border-white/10">
       <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 shrink-0">
@@ -180,7 +175,6 @@
           </div>
         </div>
 
-        <!-- 데스크톱 내비게이션 -->
         <nav class="hidden md:flex items-center gap-1 bg-slate-900/80 p-1 rounded-2xl border border-white/10">
           <button type="button" data-tab="feed" onclick="switchTab('feed')"
             class="nav-tab px-4 py-1.5 rounded-xl text-sm font-semibold transition">
@@ -196,7 +190,6 @@
           </button>
         </nav>
 
-        <!-- 로그인 사용자 프로필 & 로그아웃 -->
         <div class="flex items-center gap-2">
           <div id="user-badge" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
             <span class="text-orange-400 font-bold" id="user-badge-num">#-</span>
@@ -209,7 +202,6 @@
         </div>
       </div>
 
-      <!-- 모바일 탭 바 -->
       <div class="md:hidden grid grid-cols-3 border-t border-white/10 bg-[#0b132b]">
         <button type="button" data-tab="feed" onclick="switchTab('feed')"
           class="nav-tab py-2.5 text-xs font-bold text-center border-b-2 border-transparent">
@@ -254,17 +246,15 @@
         <div id="feed-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- TAB 2: 팀 운동 기록 (팀운동 출석부 & 기간별 참석률 MVP) -->
+      <!-- TAB 2: 팀 운동 기록 -->
       <section id="view-records" class="hidden space-y-6">
         <div>
           <h2 class="text-xl font-black text-white">팀 운동 기록</h2>
           <p class="text-xs text-slate-400">운동 종류가 '팀운동'으로 기록된 날짜별 전체 출석 현황 및 기간별 참석률 MVP</p>
         </div>
 
-        <!-- 최근 1달 / 3달 / 6달 / 1년 출석왕 MVP 요약 카드 -->
         <div id="mvp-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-        <!-- 기간 전환 탭 & 참석률 랭킹 -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h3 class="text-base font-bold text-white">기간별 팀운동 참석률 순위</h3>
@@ -296,7 +286,6 @@
           </div>
         </div>
 
-        <!-- 월간 참석률 현황 -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -311,7 +300,6 @@
           </div>
         </div>
 
-        <!-- 날짜별 전체 팀원 출석 매트릭스 -->
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <h3 class="text-base font-bold text-white">날짜별 팀원 출석 현황표</h3>
           <p class="text-xs text-slate-400">'팀운동'으로 인증된 모든 날짜 기준 팀원별 출석(O) / 미참석(-) 기록입니다.</p>
@@ -324,7 +312,7 @@
         <div class="glass-card rounded-3xl p-6 space-y-5">
           <div>
             <h2 class="text-xl font-black text-white">운동 인증하기</h2>
-            <p class="text-xs text-slate-400">운동일, 운동 종류('팀운동' 포함), 시간, 세부 내용과 인증샷을 등록하세요.</p>
+            <p class="text-xs text-slate-400">운동일, 운동 종류('팀운동' 포함), 시간, 세부 내용을 입력하세요. (인증샷은 선택)</p>
           </div>
 
           <form id="workout-form" onsubmit="handleWorkoutSubmit(event)" class="space-y-4">
@@ -364,11 +352,16 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1.5">인증샷 첨부 *</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-semibold text-slate-300">인증샷 첨부 (선택)</label>
+                <button id="btn-clear-photo" type="button" onclick="clearSelectedPhoto()" class="hidden text-xs text-slate-400 hover:text-rose-400">
+                  사진 제거
+                </button>
+              </div>
               <label for="wo-photo-input"
                 class="flex flex-col items-center justify-center border-2 border-dashed border-white/15 hover:border-orange-500/60 rounded-2xl p-5 cursor-pointer bg-slate-900/50 transition">
                 <img id="wo-photo-preview" src="" alt="인증샷 미리보기" class="hidden max-h-56 rounded-xl object-contain mb-2" />
-                <span id="wo-photo-placeholder" class="text-xs text-slate-300">사진 촬영 또는 갤러리에서 인증샷 선택</span>
+                <span id="wo-photo-placeholder" class="text-xs text-slate-300">사진 촬영 또는 갤러리에서 선택 (없어도 등록 가능)</span>
                 <span id="wo-photo-change-hint" class="hidden text-xs text-orange-400 font-semibold mt-1">다른 사진으로 변경하려면 터치하세요</span>
               </label>
               <input id="wo-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoChange(event)" />
@@ -405,775 +398,3 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      browserLocalPersistence,
-      setPersistence,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      setDoc,
-      addDoc,
-      deleteDoc,
-      updateDoc,
-      onSnapshot,
-      arrayUnion
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCM1WvxV9eoFfevowhbvmBKsO0q_3t7Drg",
-      authDomain: "kgb-66349.firebaseapp.com",
-      projectId: "kgb-66349",
-      storageBucket: "kgb-66349.firebasestorage.app",
-      messagingSenderId: "1055270765218",
-      appId: "1:1055270765218:web:dc8df6bb60771a3ea14dfb",
-      measurementId: "G-ZN9KGTWWD5"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
-    const state = {
-      firebaseUser: null,
-      currentMember: null,
-      members: [],
-      workouts: [],
-      selectedType: "농구",
-      selectedPhotoDataUrl: "",
-      activeTab: "feed",
-      activePeriod: "1M",
-      lastCreatedPostId: null,
-      autoRedirectTimer: null
-    };
-
-    let periodChartInstance = null;
-    let monthlyChartInstance = null;
-
-    function withTimeout(promise, ms = 1500, fallbackValue = null) {
-      return Promise.race([
-        promise,
-        new Promise((resolve) => setTimeout(() => resolve(fallbackValue), ms))
-      ]);
-    }
-
-    function getTodayISO() {
-      const now = new Date();
-      const offsetMs = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
-    }
-
-    function mountEmblems() {
-      const tpl = document.getElementById("kgb-emblem-template");
-      if (!tpl) return;
-      ["gate-emblem", "header-emblem"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.innerHTML = "";
-          el.appendChild(tpl.content.cloneNode(true));
-        }
-      });
-    }
-
-    function showCheckingAuth() {
-      document.getElementById("auth-gate").classList.remove("hidden");
-      document.getElementById("main-app").classList.add("hidden");
-      document.getElementById("auth-checking").classList.remove("hidden");
-      document.getElementById("auth-login-box").classList.add("hidden");
-      document.getElementById("onboarding-box").classList.add("hidden");
-    }
-
-    function showLoginBox(errorMsg = "") {
-      document.getElementById("auth-gate").classList.remove("hidden");
-      document.getElementById("main-app").classList.add("hidden");
-      document.getElementById("auth-checking").classList.add("hidden");
-      document.getElementById("auth-login-box").classList.remove("hidden");
-      document.getElementById("onboarding-box").classList.add("hidden");
-
-      const errBox = document.getElementById("auth-error-box");
-      const errText = document.getElementById("auth-error-text");
-      if (errorMsg) {
-        errText.textContent = errorMsg;
-        errBox.classList.remove("hidden");
-      } else {
-        errBox.classList.add("hidden");
-      }
-    }
-
-    function showOnboardingBox(user) {
-      document.getElementById("auth-gate").classList.remove("hidden");
-      document.getElementById("main-app").classList.add("hidden");
-      document.getElementById("auth-checking").classList.add("hidden");
-      document.getElementById("auth-login-box").classList.add("hidden");
-      document.getElementById("onboarding-box").classList.remove("hidden");
-      document.getElementById("connected-google-email").textContent = user?.email || user?.displayName || "Google 계정";
-    }
-
-    function enterMainApp(member) {
-      state.currentMember = member;
-      document.getElementById("auth-gate").classList.add("hidden");
-      document.getElementById("main-app").classList.remove("hidden");
-      document.getElementById("user-badge-num").textContent = `#${member.number}`;
-      document.getElementById("user-badge-name").textContent = member.name;
-      switchTab(state.activeTab || "feed");
-      renderAll();
-    }
-
-    async function resolveUserAfterAuth(user) {
-      if (!user) {
-        state.firebaseUser = null;
-        state.currentMember = null;
-        showLoginBox("");
-        return;
-      }
-      state.firebaseUser = user;
-
-      // 로그인 완료 후 1.2초 내로 로스터 조회를 시도하고, 지연/미등록 시 즉시 온보딩 화면 표시
-      try {
-        const snap = await withTimeout(getDoc(doc(db, "kgb_members", user.uid)), 1200, null);
-        if (snap && snap.exists()) {
-          enterMainApp({ id: snap.id, ...snap.data() });
-          return;
-        }
-      } catch (e) {
-        console.warn("멤버 조회 지연/오류, 온보딩으로 전환:", e);
-      }
-      showOnboardingBox(user);
-    }
-
-    window.handleGoogleLogin = async function () {
-      document.getElementById("auth-error-box").classList.add("hidden");
-      try {
-        await withTimeout(setPersistence(auth, browserLocalPersistence), 1000, null);
-        const result = await signInWithPopup(auth, provider);
-        if (result?.user) {
-          await resolveUserAfterAuth(result.user);
-        }
-      } catch (err) {
-        const code = err?.code || "unknown";
-        if (code === "auth/unauthorized-domain") {
-          showLoginBox(
-            `현재 도메인(${window.location.hostname})이 Firebase 승인 도메인에 없습니다. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 추가하거나 정식 주소(https://kgb-66349.web.app)로 접속해 주세요.`
-          );
-        } else if (code === "auth/popup-blocked" || code === "auth/cancelled-popup-request") {
-          await handleGoogleRedirectLogin();
-        } else {
-          showLoginBox(`Google 로그인 오류 (${code}): ${err?.message || "로그인에 실패했습니다."}`);
-        }
-      }
-    };
-
-    window.handleGoogleRedirectLogin = async function () {
-      try {
-        await withTimeout(setPersistence(auth, browserLocalPersistence), 1000, null);
-        await signInWithRedirect(auth, provider);
-      } catch (err) {
-        showLoginBox(`리다이렉트 로그인 오류 (${err?.code || "unknown"}): ${err?.message || ""}`);
-      }
-    };
-
-    window.copyCurrentHostname = async function () {
-      const host = window.location.hostname;
-      try {
-        await navigator.clipboard.writeText(host);
-        alert(`현재 도메인이 복사되었습니다: ${host}`);
-      } catch {
-        prompt("아래 도메인을 복사해 Firebase 승인된 도메인에 추가하세요:", host);
-      }
-    };
-
-    window.resetLocalSession = function () {
-      try {
-        localStorage.clear();
-        sessionStorage.clear();
-      } catch {}
-      showLoginBox("");
-    };
-
-    window.handleLogout = async function () {
-      try {
-        await signOut(auth);
-      } catch {}
-      state.firebaseUser = null;
-      state.currentMember = null;
-      showLoginBox("");
-    };
-
-    window.handleOnboardingSubmit = async function (event) {
-      event.preventDefault();
-      if (!state.firebaseUser) {
-        showLoginBox("Google 로그인이 먼저 필요합니다.");
-        return;
-      }
-      const btn = document.getElementById("btn-onboarding-submit");
-      btn.disabled = true;
-      btn.textContent = "등록 중...";
-
-      const memberData = {
-        uid: state.firebaseUser.uid,
-        email: state.firebaseUser.email || "",
-        name: document.getElementById("ob-name").value.trim(),
-        number: Number(document.getElementById("ob-number").value),
-        position: document.getElementById("ob-position").value,
-        createdAt: Date.now()
-      };
-
-      try {
-        await withTimeout(setDoc(doc(db, "kgb_members", state.firebaseUser.uid), memberData, { merge: true }), 1500, null);
-      } catch (e) {
-        console.warn("멤버 저장 지연:", e);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "로스터 합류 및 시작하기";
-      }
-
-      enterMainApp({ id: state.firebaseUser.uid, ...memberData });
-    };
-
-    window.switchTab = function (tabName) {
-      state.activeTab = tabName;
-      ["feed", "records", "certify"].forEach((t) => {
-        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
-      });
-      document.querySelectorAll(".nav-tab").forEach((el) => {
-        const active = el.dataset.tab === tabName;
-        el.classList.toggle("bg-orange-500", active);
-        el.classList.toggle("text-white", active);
-        el.classList.toggle("text-slate-300", !active);
-        el.classList.toggle("border-orange-500", active);
-      });
-      if (tabName === "records") {
-        renderRecords();
-      }
-    };
-
-    window.setDuration = function (mins) {
-      document.getElementById("wo-duration").value = mins;
-    };
-
-    window.selectWorkoutType = function (type) {
-      state.selectedType = type;
-      document.querySelectorAll(".wo-type-btn").forEach((btn) => {
-        const isSel = btn.dataset.type === type;
-        btn.classList.toggle("bg-orange-500/20", isSel);
-        btn.classList.toggle("border-orange-500", isSel);
-        btn.classList.toggle("text-orange-300", isSel);
-        btn.classList.toggle("bg-slate-900/70", !isSel);
-        btn.classList.toggle("border-white/10", !isSel);
-        btn.classList.toggle("text-slate-300", !isSel);
-      });
-    };
-
-    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    window.handlePhotoChange = async function (event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const dataUrl = await compressImageFile(file);
-      state.selectedPhotoDataUrl = dataUrl;
-      const preview = document.getElementById("wo-photo-preview");
-      preview.src = dataUrl;
-      preview.classList.remove("hidden");
-      document.getElementById("wo-photo-placeholder").classList.add("hidden");
-      document.getElementById("wo-photo-change-hint").classList.remove("hidden");
-    };
-
-    window.goToCreatedPost = function () {
-      if (state.autoRedirectTimer) {
-        clearTimeout(state.autoRedirectTimer);
-        state.autoRedirectTimer = null;
-      }
-      document.getElementById("success-modal").classList.add("hidden");
-      switchTab("feed");
-      renderFeed();
-      if (state.lastCreatedPostId) {
-        setTimeout(() => {
-          const card = document.getElementById(`post-${state.lastCreatedPostId}`);
-          if (card) {
-            card.scrollIntoView({ behavior: "smooth", block: "center" });
-            card.classList.add("highlight-post");
-          }
-        }, 120);
-      }
-    };
-
-    window.handleWorkoutSubmit = async function (event) {
-      event.preventDefault();
-      if (!state.currentMember) return;
-      if (!state.selectedPhotoDataUrl) {
-        alert("인증샷을 첨부해 주세요.");
-        return;
-      }
-
-      const btn = document.getElementById("btn-workout-submit");
-      btn.disabled = true;
-      btn.textContent = "등록 중...";
-
-      const dateVal = document.getElementById("wo-date").value || getTodayISO();
-      const durationVal = Number(document.getElementById("wo-duration").value) || 60;
-      const noteVal = document.getElementById("wo-note").value.trim();
-
-      const newPost = {
-        uid: state.currentMember.uid || state.currentMember.id,
-        memberName: state.currentMember.name,
-        memberNumber: state.currentMember.number,
-        memberPosition: state.currentMember.position,
-        date: dateVal,
-        duration: durationVal,
-        type: state.selectedType,
-        note: noteVal,
-        photoUrl: state.selectedPhotoDataUrl,
-        cheers: [],
-        comments: [],
-        createdAt: Date.now()
-      };
-
-      try {
-        const docRef = await withTimeout(addDoc(collection(db, "kgb_workouts"), newPost), 7000, null);
-        const createdId = docRef?.id || `local-${Date.now()}`;
-        state.lastCreatedPostId = createdId;
-
-        if (!state.workouts.some((w) => w.id === createdId)) {
-          state.workouts = [{ id: createdId, ...newPost }, ...state.workouts];
-        }
-
-        // 폼 초기화
-        document.getElementById("wo-note").value = "";
-        state.selectedPhotoDataUrl = "";
-        document.getElementById("wo-photo-input").value = "";
-        document.getElementById("wo-photo-preview").classList.add("hidden");
-        document.getElementById("wo-photo-placeholder").classList.remove("hidden");
-        document.getElementById("wo-photo-change-hint").classList.add("hidden");
-
-        // 등록 완료 팝업 표시 및 2초 후 팀 피드 자동 이동
-        document.getElementById("success-modal-summary").textContent =
-          `${dateVal} · ${newPost.type} (${durationVal}분) 기록이 팀 피드에 올라갔습니다.`;
-        document.getElementById("success-modal").classList.remove("hidden");
-        renderAll();
-
-        state.autoRedirectTimer = setTimeout(() => {
-          goToCreatedPost();
-        }, 2000);
-      } catch (err) {
-        alert(`등록 중 오류가 발생했습니다: ${err?.message || "다시 시도해 주세요."}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "등록하기";
-      }
-    };
-
-    window.toggleCheer = async function (postId) {
-      const uid = state.currentMember?.uid || state.currentMember?.id;
-      if (!uid) return;
-      const post = state.workouts.find((p) => p.id === postId);
-      if (!post) return;
-      const cheers = Array.isArray(post.cheers) ? post.cheers : [];
-      const nextCheers = cheers.includes(uid) ? cheers.filter((id) => id !== uid) : [...cheers, uid];
-      post.cheers = nextCheers;
-      renderFeed();
-      try {
-        await updateDoc(doc(db, "kgb_workouts", postId), { cheers: nextCheers });
-      } catch {}
-    };
-
-    window.addComment = async function (event, postId) {
-      event.preventDefault();
-      if (!state.currentMember) return;
-      const input = document.getElementById(`comment-input-${postId}`);
-      const text = input?.value.trim();
-      if (!text) return;
-
-      const commentObj = {
-        author: `${state.currentMember.name}(#${state.currentMember.number})`,
-        text,
-        createdAt: Date.now()
-      };
-
-      const post = state.workouts.find((p) => p.id === postId);
-      if (post) {
-        post.comments = [...(post.comments || []), commentObj];
-      }
-      input.value = "";
-      renderFeed();
-
-      try {
-        await updateDoc(doc(db, "kgb_workouts", postId), {
-          comments: arrayUnion(commentObj)
-        });
-      } catch {}
-    };
-
-    window.deletePost = async function (postId) {
-      if (!confirm("이 운동 기록을 삭제할까요?")) return;
-      state.workouts = state.workouts.filter((p) => p.id !== postId);
-      renderAll();
-      try {
-        await deleteDoc(doc(db, "kgb_workouts", postId));
-      } catch {}
-    };
-
-    window.openPhotoModal = function (url) {
-      document.getElementById("photo-modal-img").src = url;
-      document.getElementById("photo-modal").classList.remove("hidden");
-    };
-
-    window.closePhotoModal = function () {
-      document.getElementById("photo-modal").classList.add("hidden");
-    };
-
-    function renderMemberFilter() {
-      const select = document.getElementById("filter-member");
-      if (!select) return;
-      const currentVal = select.value;
-      select.innerHTML = `<option value="ALL">전체 팀원</option>` + state.members
-        .map((m) => `<option value="${m.uid || m.id}">#${m.number} ${m.name}</option>`)
-        .join("");
-      select.value = state.members.some((m) => (m.uid || m.id) === currentVal) ? currentVal : "ALL";
-    }
-
-    window.renderFeed = function () {
-      renderMemberFilter();
-      const typeFilter = document.getElementById("filter-type").value;
-      const memberFilter = document.getElementById("filter-member").value;
-      const myUid = state.currentMember?.uid || state.currentMember?.id;
-
-      const filtered = state.workouts.filter((w) => {
-        const matchType = typeFilter === "ALL" || w.type === typeFilter;
-        const matchMember = memberFilter === "ALL" || w.uid === memberFilter;
-        return matchType && matchMember;
-      });
-
-      const container = document.getElementById("feed-list");
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">
-            등록된 운동 인증 기록이 없습니다. '운동 인증하기' 탭에서 첫 기록을 남겨보세요!
-          </div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map((post) => {
-        const cheersCount = (post.cheers || []).length;
-        const cheeredByMe = (post.cheers || []).includes(myUid);
-        const canDelete = post.uid === myUid;
-        const commentsHtml = (post.comments || [])
-          .map((c) => `<div class="text-xs text-slate-300"><span class="font-bold text-orange-300">${c.author}</span> ${c.text}</div>`)
-          .join("");
-
-        return `
-          <article id="post-${post.id}" class="glass-card rounded-2xl p-4 space-y-3 border border-white/10">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-black">#${post.memberNumber}</span>
-                <span class="font-bold text-sm text-white">${post.memberName}</span>
-                <span class="text-xs text-slate-400">· ${post.date}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-xs font-bold text-amber-300">${post.type} · ${post.duration}분</span>
-                ${canDelete ? `<button type="button" onclick="deletePost('${post.id}')" class="text-slate-500 hover:text-rose-400 text-xs">삭제</button>` : ""}
-              </div>
-            </div>
-
-            <p class="text-sm text-slate-200 whitespace-pre-line">${post.note}</p>
-
-            ${post.photoUrl ? `
-              <img src="${post.photoUrl}" alt="운동 인증샷" onclick="openPhotoModal('${post.photoUrl}')"
-                class="w-full h-56 object-cover rounded-xl cursor-zoom-in border border-white/10" />
-            ` : ""}
-
-            <div class="pt-2 border-t border-white/10 flex items-center justify-between">
-              <button type="button" onclick="toggleCheer('${post.id}')"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${cheeredByMe ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}">
-                🔥 화이팅 (${cheersCount})
-              </button>
-              <span class="text-xs text-slate-400">댓글 ${(post.comments || []).length}개</span>
-            </div>
-
-            <div class="space-y-1.5 bg-slate-900/60 rounded-xl p-3">
-              ${commentsHtml || `<div class="text-xs text-slate-500">첫 댓글을 남겨보세요.</div>`}
-              <form onsubmit="addComment(event, '${post.id}')" class="flex gap-2 pt-1">
-                <input id="comment-input-${post.id}" type="text" placeholder="응원 댓글 입력..."
-                  class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950/70 border border-white/10 text-xs text-white focus:outline-none focus:border-orange-500" />
-                <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-orange-300">등록</button>
-              </form>
-            </div>
-          </article>`;
-      }).join("");
-    };
-
-    function getTeamSessionsInRange(monthsBack) {
-      const cutoff = new Date();
-      cutoff.setMonth(cutoff.getMonth() - monthsBack);
-      const cutoffISO = cutoff.toISOString().slice(0, 10);
-
-      const teamWorkouts = state.workouts.filter((w) => w.type === "팀운동" && w.date >= cutoffISO);
-      const sessionDates = Array.from(new Set(teamWorkouts.map((w) => w.date))).sort();
-
-      const stats = state.members.map((m) => {
-        const uid = m.uid || m.id;
-        const attendedDates = new Set(teamWorkouts.filter((w) => w.uid === uid).map((w) => w.date));
-        const count = attendedDates.size;
-        const rate = sessionDates.length > 0 ? Math.round((count / sessionDates.length) * 100) : 0;
-        return {
-          uid,
-          name: m.name,
-          number: m.number,
-          count,
-          totalSessions: sessionDates.length,
-          rate
-        };
-      }).sort((a, b) => b.rate - a.rate || b.count - a.count || a.number - b.number);
-
-      return { sessionDates, stats };
-    }
-
-    window.setPeriod = function (period) {
-      state.activePeriod = period;
-      renderRecords();
-    };
-
-    window.renderRecords = function () {
-      const periods = [
-        { key: "1M", label: "최근 1달", months: 1 },
-        { key: "3M", label: "최근 3달", months: 3 },
-        { key: "6M", label: "최근 6달", months: 6 },
-        { key: "1Y", label: "최근 1년", months: 12 }
-      ];
-
-      // 1/3/6/12개월 출석왕 MVP 카드
-      document.getElementById("mvp-cards").innerHTML = periods.map((p) => {
-        const { sessionDates, stats } = getTeamSessionsInRange(p.months);
-        const top = stats[0];
-        const mvpText = sessionDates.length === 0 || !top
-          ? "기록 없음"
-          : `#${top.number} ${top.name} (${top.rate}%)`;
-        const subText = sessionDates.length === 0
-          ? "팀운동 소집 기록 대기 중"
-          : `팀운동 ${sessionDates.length}회 중 ${top.count}회 출석`;
-
-        return `
-          <div class="glass-card rounded-2xl p-4 border border-white/10">
-            <div class="text-xs font-bold text-orange-400">${p.label} 출석왕 MVP</div>
-            <div class="text-base font-black text-white mt-1 truncate">${mvpText}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${subText}</div>
-          </div>`;
-      }).join("");
-
-      // 기간 버튼 활성화
-      document.querySelectorAll(".period-btn").forEach((btn) => {
-        const active = btn.dataset.period === state.activePeriod;
-        btn.classList.toggle("bg-orange-500", active);
-        btn.classList.toggle("text-white", active);
-        btn.classList.toggle("text-slate-400", !active);
-      });
-
-      const currentP = periods.find((p) => p.key === state.activePeriod) || periods[0];
-      const { sessionDates, stats } = getTeamSessionsInRange(currentP.months);
-
-      document.getElementById("period-ranking-body").innerHTML = stats.length === 0
-        ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">등록된 팀원이 없습니다.</td></tr>`
-        : stats.map((s, idx) => `
-          <tr>
-            <td class="py-2.5 pr-2 font-black ${idx === 0 ? "text-amber-400" : "text-slate-400"}">${idx + 1}위</td>
-            <td class="py-2.5 px-2 font-semibold text-white">#${s.number} ${s.name}</td>
-            <td class="py-2.5 px-2 text-slate-300">${s.count} / ${s.totalSessions}회</td>
-            <td class="py-2.5 pl-2 text-right font-bold text-orange-400">${s.rate}%</td>
-          </tr>`).join("");
-
-      if (periodChartInstance) periodChartInstance.destroy();
-      const pCtx = document.getElementById("periodAttendanceChart").getContext("2d");
-      periodChartInstance = new Chart(pCtx, {
-        type: "bar",
-        data: {
-          labels: stats.map((s) => `#${s.number} ${s.name}`),
-          datasets: [{
-            label: `${currentP.label} 참석률 (%)`,
-            data: stats.map((s) => s.rate),
-            backgroundColor: "#ff6b00",
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: true, max: 100, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" } },
-            x: { ticks: { color: "#cbd5e1" }, grid: { display: false } }
-          },
-          plugins: { legend: { labels: { color: "#e2e8f0" } } }
-        }
-      });
-
-      renderMonthSelector();
-      renderMonthlyAttendance();
-      renderDailyMatrix();
-    };
-
-    function renderMonthSelector() {
-      const teamDates = state.workouts.filter((w) => w.type === "팀운동").map((w) => w.date.slice(0, 7));
-      const months = Array.from(new Set([...teamDates, getTodayISO().slice(0, 7)])).sort().reverse();
-      const sel = document.getElementById("month-selector");
-      const prev = sel.value;
-      sel.innerHTML = months.map((m) => `<option value="${m}">${m}</option>`).join("");
-      sel.value = months.includes(prev) ? prev : months[0];
-    }
-
-    window.renderMonthlyAttendance = function () {
-      const month = document.getElementById("month-selector").value || getTodayISO().slice(0, 7);
-      const monthTeamWorkouts = state.workouts.filter((w) => w.type === "팀운동" && w.date.startsWith(month));
-      const dates = Array.from(new Set(monthTeamWorkouts.map((w) => w.date)));
-
-      document.getElementById("monthly-session-info").textContent = `${month} 팀운동 소집 ${dates.length}회 기준`;
-
-      const rates = state.members.map((m) => {
-        const uid = m.uid || m.id;
-        const attended = new Set(monthTeamWorkouts.filter((w) => w.uid === uid).map((w) => w.date)).size;
-        return dates.length > 0 ? Math.round((attended / dates.length) * 100) : 0;
-      });
-
-      if (monthlyChartInstance) monthlyChartInstance.destroy();
-      const mCtx = document.getElementById("monthlyAttendanceChart").getContext("2d");
-      monthlyChartInstance = new Chart(mCtx, {
-        type: "bar",
-        data: {
-          labels: state.members.map((m) => `#${m.number} ${m.name}`),
-          datasets: [{
-            label: `${month} 참석률 (%)`,
-            data: rates,
-            backgroundColor: "#f5c518",
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: true, max: 100, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" } },
-            x: { ticks: { color: "#cbd5e1" }, grid: { display: false } }
-          },
-          plugins: { legend: { labels: { color: "#e2e8f0" } } }
-        }
-      });
-    };
-
-    function renderDailyMatrix() {
-      const container = document.getElementById("daily-matrix-container");
-      const teamWorkouts = state.workouts.filter((w) => w.type === "팀운동");
-      const dates = Array.from(new Set(teamWorkouts.map((w) => w.date))).sort().reverse();
-
-      if (dates.length === 0 || state.members.length === 0) {
-        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">아직 '팀운동'으로 등록된 출석 기록이 없습니다.</div>`;
-        return;
-      }
-
-      const headerCells = state.members
-        .map((m) => `<th class="py-2 px-3 text-center whitespace-nowrap">#${m.number} ${m.name}</th>`)
-        .join("");
-
-      const rowsHtml = dates.map((d) => {
-        const dayWorkouts = teamWorkouts.filter((w) => w.date === d);
-        const cells = state.members.map((m) => {
-          const uid = m.uid || m.id;
-          const attended = dayWorkouts.some((w) => w.uid === uid);
-          return `<td class="py-2.5 px-3 text-center font-black ${attended ? "text-emerald-400" : "text-slate-600"}">${attended ? "O" : "-"}</td>`;
-        }).join("");
-        return `<tr><td class="py-2.5 pr-4 font-bold text-slate-200 whitespace-nowrap">${d}</td>${cells}</tr>`;
-      }).join("");
-
-      container.innerHTML = `
-        <table class="w-full text-xs border-collapse">
-          <thead>
-            <tr class="border-b border-white/10 text-slate-400">
-              <th class="py-2 pr-4 text-left">날짜</th>
-              ${headerCells}
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/5">${rowsHtml}</tbody>
-        </table>`;
-    }
-
-    function renderAll() {
-      renderFeed();
-      if (state.activeTab === "records") {
-        renderRecords();
-      }
-    }
-
-    function subscribeFirestore() {
-      onSnapshot(collection(db, "kgb_members"), (snap) => {
-        state.members = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
-        renderAll();
-      }, (err) => console.warn("멤버 구독 경고:", err));
-
-      onSnapshot(collection(db, "kgb_workouts"), (snap) => {
-        state.workouts = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        renderAll();
-      }, (err) => console.warn("운동 기록 구독 경고:", err));
-    }
-
-    function initApp() {
-      mountEmblems();
-      document.getElementById("wo-date").value = getTodayISO();
-      selectWorkoutType("농구");
-      showCheckingAuth();
-      subscribeFirestore();
-
-      // 1.2초 안전 타임아웃으로 초기 인증 확인 지연 시에도 무한 대기 방지
-      const bootTimer = setTimeout(() => {
-        if (!state.currentMember && !state.firebaseUser) {
-          showLoginBox("");
-        }
-      }, 1200);
-
-      withTimeout(getRedirectResult(auth), 1200, null).catch(() => {});
-
-      onAuthStateChanged(auth, async (user) => {
-        clearTimeout(bootTimer);
-        await resolveUserAfterAuth(user);
-      });
-
-      if (window.lucide) {
-        window.lucide.createIcons();
-      }
-    }
-
-    initApp();
-  </script>
-</body>
-</html>
