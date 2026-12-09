@@ -52,6 +52,7 @@
 </head>
 <body class="antialiased selection:bg-orange-500 selection:text-white">
 
+  <!-- KGB 방패 엠블럼 SVG 템플릿용 -->
   <template id="kgb-emblem-template">
     <svg viewBox="0 0 120 120" class="w-full h-full" aria-label="KGB Basketball Emblem">
       <rect width="120" height="120" rx="24" fill="#F5C518" />
@@ -82,11 +83,13 @@
         </p>
       </div>
 
+      <!-- 자동 로그인 확인 스피너 -->
       <div id="auth-checking" class="mt-7 py-6 flex flex-col items-center justify-center gap-3 text-slate-300 text-sm">
         <div class="w-8 h-8 border-4 border-orange-500/30 border-t-orange-500 rounded-full animate-spin"></div>
         <span>Google 자동 로그인 상태를 확인하고 있습니다...</span>
       </div>
 
+      <!-- Google 로그인 버튼 영역 -->
       <div id="auth-login-box" class="hidden mt-7 space-y-3">
         <button id="btn-google-login" type="button" onclick="handleGoogleLogin()"
           class="w-full py-3.5 px-4 rounded-2xl bg-white text-slate-900 font-bold text-sm flex items-center justify-center gap-3 shadow-md hover:bg-slate-100 transition">
@@ -115,6 +118,7 @@
         </div>
       </div>
 
+      <!-- 로스터 합류 (최초 온보딩) 폼 -->
       <div id="onboarding-box" class="hidden mt-6 space-y-4">
         <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-3.5 flex items-center justify-between">
           <div class="min-w-0">
@@ -161,6 +165,7 @@
 
   <!-- 메인 앱 -->
   <div id="main-app" class="hidden min-h-screen pb-16">
+    <!-- 상단 헤더 -->
     <header class="sticky top-0 z-30 bg-[#0b132b]/90 backdrop-blur-md border-b border-white/10">
       <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 shrink-0">
@@ -175,6 +180,7 @@
           </div>
         </div>
 
+        <!-- 데스크톱 내비게이션 -->
         <nav class="hidden md:flex items-center gap-1 bg-slate-900/80 p-1 rounded-2xl border border-white/10">
           <button type="button" data-tab="feed" onclick="switchTab('feed')"
             class="nav-tab px-4 py-1.5 rounded-xl text-sm font-semibold transition">
@@ -190,6 +196,7 @@
           </button>
         </nav>
 
+        <!-- 로그인 사용자 프로필 & 로그아웃 -->
         <div class="flex items-center gap-2">
           <div id="user-badge" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
             <span class="text-orange-400 font-bold" id="user-badge-num">#-</span>
@@ -202,6 +209,7 @@
         </div>
       </div>
 
+      <!-- 모바일 탭 바 -->
       <div class="md:hidden grid grid-cols-3 border-t border-white/10 bg-[#0b132b]">
         <button type="button" data-tab="feed" onclick="switchTab('feed')"
           class="nav-tab py-2.5 text-xs font-bold text-center border-b-2 border-transparent">
@@ -246,15 +254,17 @@
         <div id="feed-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- TAB 2: 팀 운동 기록 -->
+      <!-- TAB 2: 팀 운동 기록 (팀운동 출석부 & 기간별 참석률 MVP) -->
       <section id="view-records" class="hidden space-y-6">
         <div>
           <h2 class="text-xl font-black text-white">팀 운동 기록</h2>
           <p class="text-xs text-slate-400">운동 종류가 '팀운동'으로 기록된 날짜별 전체 출석 현황 및 기간별 참석률 MVP</p>
         </div>
 
+        <!-- 최근 1달 / 3달 / 6달 / 1년 출석왕 MVP 요약 카드 -->
         <div id="mvp-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
+        <!-- 기간 전환 탭 & 참석률 랭킹 -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h3 class="text-base font-bold text-white">기간별 팀운동 참석률 순위</h3>
@@ -286,6 +296,7 @@
           </div>
         </div>
 
+        <!-- 월간 참석률 현황 -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -300,6 +311,7 @@
           </div>
         </div>
 
+        <!-- 날짜별 전체 팀원 출석 매트릭스 -->
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <h3 class="text-base font-bold text-white">날짜별 팀원 출석 현황표</h3>
           <p class="text-xs text-slate-400">'팀운동'으로 인증된 모든 날짜 기준 팀원별 출석(O) / 미참석(-) 기록입니다.</p>
@@ -312,7 +324,7 @@
         <div class="glass-card rounded-3xl p-6 space-y-5">
           <div>
             <h2 class="text-xl font-black text-white">운동 인증하기</h2>
-            <p class="text-xs text-slate-400">운동일, 운동 종류('팀운동' 포함), 시간, 세부 내용을 입력하세요. (인증샷은 선택)</p>
+            <p class="text-xs text-slate-400">운동일, 운동 종류('팀운동' 포함), 시간, 세부 내용과 인증샷을 등록하세요.</p>
           </div>
 
           <form id="workout-form" onsubmit="handleWorkoutSubmit(event)" class="space-y-4">
@@ -352,16 +364,11 @@
             </div>
 
             <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="block text-xs font-semibold text-slate-300">인증샷 첨부 (선택)</label>
-                <button id="btn-clear-photo" type="button" onclick="clearSelectedPhoto()" class="hidden text-xs text-slate-400 hover:text-rose-400">
-                  사진 제거
-                </button>
-              </div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">인증샷 첨부 *</label>
               <label for="wo-photo-input"
                 class="flex flex-col items-center justify-center border-2 border-dashed border-white/15 hover:border-orange-500/60 rounded-2xl p-5 cursor-pointer bg-slate-900/50 transition">
                 <img id="wo-photo-preview" src="" alt="인증샷 미리보기" class="hidden max-h-56 rounded-xl object-contain mb-2" />
-                <span id="wo-photo-placeholder" class="text-xs text-slate-300">사진 촬영 또는 갤러리에서 선택 (없어도 등록 가능)</span>
+                <span id="wo-photo-placeholder" class="text-xs text-slate-300">사진 촬영 또는 갤러리에서 인증샷 선택</span>
                 <span id="wo-photo-change-hint" class="hidden text-xs text-orange-400 font-semibold mt-1">다른 사진으로 변경하려면 터치하세요</span>
               </label>
               <input id="wo-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoChange(event)" />
@@ -533,6 +540,7 @@
       }
       state.firebaseUser = user;
 
+      // 로그인 완료 후 1.2초 내로 로스터 조회를 시도하고, 지연/미등록 시 즉시 온보딩 화면 표시
       try {
         const snap = await withTimeout(getDoc(doc(db, "kgb_members", user.uid)), 1200, null);
         if (snap && snap.exists()) {
@@ -668,7 +676,7 @@
       });
     };
 
-    function compressImageFile(file, maxWidth = 800, quality = 0.68) {
+    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -690,32 +698,16 @@
       });
     }
 
-    window.clearSelectedPhoto = function () {
-      state.selectedPhotoDataUrl = "";
-      document.getElementById("wo-photo-input").value = "";
-      document.getElementById("wo-photo-preview").src = "";
-      document.getElementById("wo-photo-preview").classList.add("hidden");
-      document.getElementById("wo-photo-placeholder").classList.remove("hidden");
-      document.getElementById("wo-photo-change-hint").classList.add("hidden");
-      document.getElementById("btn-clear-photo").classList.add("hidden");
-    };
-
     window.handlePhotoChange = async function (event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      try {
-        const dataUrl = await withTimeout(compressImageFile(file), 3000, "");
-        if (!dataUrl) return;
-        state.selectedPhotoDataUrl = dataUrl;
-        const preview = document.getElementById("wo-photo-preview");
-        preview.src = dataUrl;
-        preview.classList.remove("hidden");
-        document.getElementById("wo-photo-placeholder").classList.add("hidden");
-        document.getElementById("wo-photo-change-hint").classList.remove("hidden");
-        document.getElementById("btn-clear-photo").classList.remove("hidden");
-      } catch (e) {
-        console.warn("이미지 처리 경고:", e);
-      }
+      const dataUrl = await compressImageFile(file);
+      state.selectedPhotoDataUrl = dataUrl;
+      const preview = document.getElementById("wo-photo-preview");
+      preview.src = dataUrl;
+      preview.classList.remove("hidden");
+      document.getElementById("wo-photo-placeholder").classList.add("hidden");
+      document.getElementById("wo-photo-change-hint").classList.remove("hidden");
     };
 
     window.goToCreatedPost = function () {
@@ -740,6 +732,10 @@
     window.handleWorkoutSubmit = async function (event) {
       event.preventDefault();
       if (!state.currentMember) return;
+      if (!state.selectedPhotoDataUrl) {
+        alert("인증샷을 첨부해 주세요.");
+        return;
+      }
 
       const btn = document.getElementById("btn-workout-submit");
       btn.disabled = true;
@@ -758,43 +754,44 @@
         duration: durationVal,
         type: state.selectedType,
         note: noteVal,
-        photoUrl: state.selectedPhotoDataUrl || "",
+        photoUrl: state.selectedPhotoDataUrl,
         cheers: [],
         comments: [],
         createdAt: Date.now()
       };
 
-      const fallbackId = `local-${Date.now()}`;
-      let createdId = fallbackId;
-
       try {
-        const docRef = await withTimeout(addDoc(collection(db, "kgb_workouts"), newPost), 2500, null);
-        if (docRef?.id) {
-          createdId = docRef.id;
+        const docRef = await withTimeout(addDoc(collection(db, "kgb_workouts"), newPost), 7000, null);
+        const createdId = docRef?.id || `local-${Date.now()}`;
+        state.lastCreatedPostId = createdId;
+
+        if (!state.workouts.some((w) => w.id === createdId)) {
+          state.workouts = [{ id: createdId, ...newPost }, ...state.workouts];
         }
+
+        // 폼 초기화
+        document.getElementById("wo-note").value = "";
+        state.selectedPhotoDataUrl = "";
+        document.getElementById("wo-photo-input").value = "";
+        document.getElementById("wo-photo-preview").classList.add("hidden");
+        document.getElementById("wo-photo-placeholder").classList.remove("hidden");
+        document.getElementById("wo-photo-change-hint").classList.add("hidden");
+
+        // 등록 완료 팝업 표시 및 2초 후 팀 피드 자동 이동
+        document.getElementById("success-modal-summary").textContent =
+          `${dateVal} · ${newPost.type} (${durationVal}분) 기록이 팀 피드에 올라갔습니다.`;
+        document.getElementById("success-modal").classList.remove("hidden");
+        renderAll();
+
+        state.autoRedirectTimer = setTimeout(() => {
+          goToCreatedPost();
+        }, 2000);
       } catch (err) {
-        console.warn("Firestore 저장 지연/오류, 로컬 피드 우선 반영:", err);
+        alert(`등록 중 오류가 발생했습니다: ${err?.message || "다시 시도해 주세요."}`);
       } finally {
         btn.disabled = false;
         btn.textContent = "등록하기";
       }
-
-      state.lastCreatedPostId = createdId;
-      if (!state.workouts.some((w) => w.id === createdId)) {
-        state.workouts = [{ id: createdId, ...newPost }, ...state.workouts];
-      }
-
-      document.getElementById("wo-note").value = "";
-      clearSelectedPhoto();
-
-      document.getElementById("success-modal-summary").textContent =
-        `${dateVal} · ${newPost.type} (${durationVal}분) 기록이 등록되었습니다.`;
-      document.getElementById("success-modal").classList.remove("hidden");
-      renderAll();
-
-      state.autoRedirectTimer = setTimeout(() => {
-        goToCreatedPost();
-      }, 1800);
     };
 
     window.toggleCheer = async function (postId) {
@@ -975,6 +972,7 @@
         { key: "1Y", label: "최근 1년", months: 12 }
       ];
 
+      // 1/3/6/12개월 출석왕 MVP 카드
       document.getElementById("mvp-cards").innerHTML = periods.map((p) => {
         const { sessionDates, stats } = getTeamSessionsInRange(p.months);
         const top = stats[0];
@@ -993,6 +991,7 @@
           </div>`;
       }).join("");
 
+      // 기간 버튼 활성화
       document.querySelectorAll(".period-btn").forEach((btn) => {
         const active = btn.dataset.period === state.activePeriod;
         btn.classList.toggle("bg-orange-500", active);
@@ -1155,6 +1154,7 @@
       showCheckingAuth();
       subscribeFirestore();
 
+      // 1.2초 안전 타임아웃으로 초기 인증 확인 지연 시에도 무한 대기 방지
       const bootTimer = setTimeout(() => {
         if (!state.currentMember && !state.firebaseUser) {
           showLoginBox("");
