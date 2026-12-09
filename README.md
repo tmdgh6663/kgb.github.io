@@ -718,6 +718,76 @@
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         // =========================================================================
+        // 1. Firebase 설정 및 최상위 초기화 (auth, db, appState, 유틸리티 선행 정의)
+        // =========================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCM1WvxV9eoFfevowhbvmBKsO0q_3t7Drg",
+            authDomain: "kgb-66349.firebaseapp.com",
+            projectId: "kgb-66349",
+            storageBucket: "kgb-66349.firebasestorage.app",
+            messagingSenderId: "1055270765218",
+            appId: "1:1055270765218:web:dc8df6bb60771a3ea14dfb",
+            measurementId: "G-ZN9KGTWWD5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const appState = {
+            currentGoogleUser: null,
+            currentPlayer: null,
+            members: [],
+            workouts: [],
+            activeTab: 'feed',
+            categoryFilter: 'ALL',
+            memberFilter: 'ALL',
+            selectedPeriodDays: 30,
+            selectedMonth: '',
+            uploadedImageDataUrl: '',
+            isSubmitting: false,
+            highlightedWorkoutId: null,
+            successModalTimer: null,
+            unsubMembers: null,
+            unsubWorkouts: null,
+            charts: {
+                periodBar: null,
+                monthlyHorizontal: null
+            }
+        };
+
+        function getDateOffset(daysAgo = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function cleanLegacyLocalStorage() {
+            try {
+                const legacyKeys = [
+                    'kgb_workout_members_v1',
+                    'kgb_workout_logs_v1',
+                    'kgb_current_player_v1',
+                    'kgb_workout_members_v2',
+                    'kgb_workout_logs_v2',
+                    'kgb_current_player_v2',
+                    'kgb_workout_members_v3',
+                    'kgb_workout_logs_v3',
+                    'kgb_current_player_v3',
+                    'kgb_workout_members',
+                    'kgb_workout_logs',
+                    'kgb_current_player'
+                ];
+                legacyKeys.forEach((key) => localStorage.removeItem(key));
+            } catch (e) {
+                console.warn('로컬 스토리지 정리 중 참고:', e);
+            }
+        }
+
+        // =========================================================================
         // 2. Firebase 인증 초기화 & 자동 로그인 복원 (2.5초 안전 타임아웃 적용)
         // =========================================================================
         function revealLoginControls() {
