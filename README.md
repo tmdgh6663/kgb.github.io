@@ -1,6 +1,3 @@
-# kgb.github.io
-kgb 운동 기록사이트
-<button onclick="switchTab('feed')" data-tab="feed" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition">
 <!DOCTYPE html>
 <html lang="ko" class="dark">
 <head>
@@ -40,31 +37,7 @@ kgb 운동 기록사이트
         }
     </script>
     <style>
-        body 
-        <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyCM1WvxV9eoFfevowhbvmBKsO0q_3t7Drg",
-    authDomain: "kgb-66349.firebaseapp.com",
-    projectId: "kgb-66349",
-    storageBucket: "kgb-66349.firebasestorage.app",
-    messagingSenderId: "1055270765218",
-    appId: "1:1055270765218:web:dc8df6bb60771a3ea14dfb",
-    measurementId: "G-ZN9KGTWWD5"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
-        {
+        body {
             background-color: #0B132B;
             color: #F3F4F6;
             font-family: 'Inter', 'Noto Sans KR', sans-serif;
@@ -108,7 +81,7 @@ kgb 운동 기록사이트
     <!-- 이미지 확대 모달 -->
     <div id="image-modal" class="fixed inset-0 z-[90] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeImageModal()">
         <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
-            <button onclick="closeImageModal()" class="self-end mb-3 p-2.5 rounded-full bg-[#1C2541] text-white hover:bg-[#FF6B00] transition">
+            <button onclick="closeImageModal()" class="self-end mb-3 p-2.5 rounded-full bg-[#1C2541] text-white hover:bg-[#FF6B00] transition cursor-pointer">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
             <img id="modal-image" src="" alt="인증샷 확대" class="max-h-[75vh] w-auto rounded-2xl border border-slate-700 shadow-2xl object-contain">
@@ -116,7 +89,7 @@ kgb 운동 기록사이트
         </div>
     </div>
 
-    <!-- 확인 다이얼로그 모달 (alert/confirm 대체) -->
+    <!-- 확인 다이얼로그 모달 -->
     <div id="confirm-modal" class="fixed inset-0 z-[95] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-[#131D38] border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
             <div class="flex items-center gap-3 mb-3">
@@ -127,8 +100,8 @@ kgb 운동 기록사이트
             </div>
             <p id="confirm-message" class="text-sm text-gray-300 mb-6 leading-relaxed"></p>
             <div class="flex gap-2.5 justify-end">
-                <button onclick="closeConfirmModal(false)" class="px-4 py-2.5 rounded-xl bg-[#1C2541] hover:bg-slate-700 text-gray-300 text-sm font-semibold transition">취소</button>
-                <button onclick="closeConfirmModal(true)" class="px-4 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-orange-600 text-white text-sm font-bold transition shadow-lg shadow-orange-500/20">확인</button>
+                <button onclick="closeConfirmModal(false)" class="px-4 py-2.5 rounded-xl bg-[#1C2541] hover:bg-slate-700 text-gray-300 text-sm font-semibold transition cursor-pointer">취소</button>
+                <button onclick="closeConfirmModal(true)" class="px-4 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-orange-600 text-white text-sm font-bold transition shadow-lg shadow-orange-500/20 cursor-pointer">확인</button>
             </div>
         </div>
     </div>
@@ -202,7 +175,7 @@ kgb 운동 기록사이트
                 <p class="text-sm text-gray-300 font-medium">자동 로그인 세션을 확인하고 있습니다...</p>
             </div>
 
-            <!-- Google 로그인 & 빠른 체험 계정 -->
+            <!-- Google 로그인 & 미리보기/팝업 제한 환경 폴백 -->
             <div id="google-login-controls" class="space-y-4">
                 <button onclick="handleGoogleLogin()" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-gray-100 active:scale-[0.99] text-gray-900 font-bold text-sm sm:text-base flex items-center justify-center gap-3 shadow-xl transition cursor-pointer">
                     <svg class="w-5 h-5" viewBox="0 0 24 24">
@@ -219,26 +192,19 @@ kgb 운동 기록사이트
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
                         1회 로그인 후 자동 로그인 유지
                     </span>
-                    <span id="cloud-mode-badge" class="text-gray-400">실시간 동기화 준비</span>
+                    <span id="cloud-mode-badge" class="text-emerald-400 font-semibold">Firebase (kgb-66349)</span>
                 </div>
 
-                <!-- 미리보기/팝업 제한 환경용 테스트 계정 빠른 입장 -->
-                <div class="pt-4 border-t border-slate-800">
-                    <p class="text-[11px] text-gray-400 text-center mb-2.5">미리보기 환경 또는 팝업 차단 시 테스트 계정으로 즉시 입장</p>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button onclick="loginWithSimulatedGoogle('m1')" class="p-2.5 rounded-xl bg-[#1C2541] hover:bg-[#FF6B00]/20 border border-slate-700 hover:border-[#FF6B00] text-center transition">
-                            <span class="block text-xs font-extrabold text-[#FF6B00]">#4</span>
-                            <span class="block text-xs font-bold text-white mt-0.5">채치수</span>
-                        </button>
-                        <button onclick="loginWithSimulatedGoogle('m2')" class="p-2.5 rounded-xl bg-[#1C2541] hover:bg-[#FF6B00]/20 border border-slate-700 hover:border-[#FF6B00] text-center transition">
-                            <span class="block text-xs font-extrabold text-[#FF6B00]">#7</span>
-                            <span class="block text-xs font-bold text-white mt-0.5">송태섭</span>
-                        </button>
-                        <button onclick="loginWithSimulatedGoogle('m3')" class="p-2.5 rounded-xl bg-[#1C2541] hover:bg-[#FF6B00]/20 border border-slate-700 hover:border-[#FF6B00] text-center transition">
-                            <span class="block text-xs font-extrabold text-[#FF6B00]">#10</span>
-                            <span class="block text-xs font-bold text-white mt-0.5">강백호</span>
-                        </button>
+                <!-- 미리보기/팝업 차단 환경 폴백: 새 Google 팀원 계정으로 입장 -->
+                <div class="pt-4 border-t border-slate-800 space-y-2.5">
+                    <p class="text-[11px] text-gray-400 text-center">미리보기 환경이거나 Google 로그인 팝업이 차단된 경우</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="fallback-google-name" placeholder="표시 이름 (예: 김코트)" class="px-3 py-2 rounded-xl bg-[#0B132B] border border-slate-700 text-xs text-white focus:outline-none focus:border-[#FF6B00]">
+                        <input type="email" id="fallback-google-email" placeholder="이메일 (선택, 예: team@kgb.kr)" class="px-3 py-2 rounded-xl bg-[#0B132B] border border-slate-700 text-xs text-white focus:outline-none focus:border-[#FF6B00]">
                     </div>
+                    <button type="button" onclick="loginWithFallbackGoogle()" class="w-full py-2.5 px-3 rounded-xl bg-[#1C2541] hover:bg-slate-700 border border-slate-700 text-xs font-bold text-gray-200 transition cursor-pointer">
+                        Google 세션으로 계속 진행 (온보딩 연결)
+                    </button>
                 </div>
             </div>
         </div>
@@ -256,37 +222,37 @@ kgb 운동 기록사이트
                     <h2 id="onboarding-google-name" class="text-base font-bold text-white truncate">팀원님 환영합니다!</h2>
                     <p id="onboarding-google-email" class="text-xs text-gray-400 truncate"></p>
                 </div>
-                <button onclick="handleLogout()" class="text-xs text-gray-400 hover:text-red-400 underline shrink-0">계정 변경</button>
+                <button onclick="handleLogout()" class="text-xs text-gray-400 hover:text-red-400 underline shrink-0 cursor-pointer">계정 변경</button>
             </div>
 
-            <h3 class="text-lg font-extrabold text-white mb-1">KGB 선수 프로필 연동 (최초 1회)</h3>
-            <p class="text-xs text-gray-400 mb-5">기존 KGB 로스터 중 본인 프로필을 선택해 연결하거나, 새 선수로 등록해 주세요.</p>
+            <h3 class="text-lg font-extrabold text-white mb-1">KGB 로스터 합류 (최초 1회)</h3>
+            <p class="text-xs text-gray-400 mb-5">이름, 등번호, 주 포지션을 입력해 KGB 농구팀 로스터에 등록하고 시작하세요.</p>
 
-            <div class="mb-6">
-                <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2.5">기존 KGB 로스터 선택 연결</label>
-                <div id="unlinked-roster-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            <!-- 이미 합류된 미연동 로스터가 있을 경우 표시 -->
+            <div id="unlinked-roster-section" class="hidden mb-6">
+                <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2.5">기존 등록 로스터 선택 연결</label>
+                <div id="unlinked-roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                <div class="relative flex py-3 items-center mt-2">
+                    <div class="flex-grow border-t border-slate-800"></div>
+                    <span class="flex-shrink mx-3 text-xs text-gray-500 font-semibold">또는 새 선수로 합류</span>
+                    <div class="flex-grow border-t border-slate-800"></div>
+                </div>
             </div>
 
-            <div class="relative flex py-2 items-center mb-5">
-                <div class="flex-grow border-t border-slate-800"></div>
-                <span class="flex-shrink mx-3 text-xs text-gray-500 font-semibold">또는 신규 선수로 등록</span>
-                <div class="flex-grow border-t border-slate-800"></div>
-            </div>
-
-            <form id="onboarding-new-form" onsubmit="handleCreateNewPlayerProfile(event)" class="space-y-3.5">
+            <form id="onboarding-new-form" onsubmit="handleCreateNewPlayerProfile(event)" class="space-y-4">
                 <div class="grid grid-cols-3 gap-3">
                     <div class="col-span-2">
-                        <label class="block text-xs font-semibold text-gray-400 mb-1">선수 이름 *</label>
-                        <input type="text" id="new-player-name" required placeholder="예: 정대만" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">이름 *</label>
+                        <input type="text" id="new-player-name" required placeholder="예: 홍길동" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm focus:outline-none focus:border-[#FF6B00]">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-400 mb-1">등번호 *</label>
-                        <input type="number" id="new-player-number" required min="0" max="99" placeholder="14" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        <input type="number" id="new-player-number" required min="0" max="99" placeholder="23" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm focus:outline-none focus:border-[#FF6B00]">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-400 mb-1">주 포지션</label>
-                    <select id="new-player-position" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">포지션 *</label>
+                    <select id="new-player-position" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm focus:outline-none focus:border-[#FF6B00]">
                         <option value="포인트가드 (PG)">포인트가드 (PG)</option>
                         <option value="슈팅가드 (SG)">슈팅가드 (SG)</option>
                         <option value="스몰포워드 (SF)">스몰포워드 (SF)</option>
@@ -295,8 +261,8 @@ kgb 운동 기록사이트
                         <option value="올라운더">올라운더</option>
                     </select>
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF6B00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm shadow-lg shadow-orange-500/25 transition">
-                    KGB 로스터 합류 및 시작하기
+                <button type="submit" id="onboarding-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#FF6B00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm shadow-lg shadow-orange-500/25 transition cursor-pointer">
+                    로스터 합류 및 시작하기
                 </button>
             </form>
         </div>
@@ -346,20 +312,21 @@ kgb 운동 기록사이트
                             <span class="text-lg sm:text-xl font-black tracking-tight text-white">KGB</span>
                             <span class="hidden sm:inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#FF6B00]/20 text-[#FF6B00] border border-[#FF6B00]/30">BASKETBALL</span>
                         </div>
-                        <p class="text-[11px] text-gray-400 hidden sm:block">팀 운동 출석부 & 개인 훈련 트래커</p>
+                        <p id="header-sync-status" class="text-[11px] text-emerald-400 font-semibold hidden sm:block">Firebase 실시간 연결됨 (kgb-66349)</p>
                     </div>
                 </div>
 
                 <!-- 중앙: 데스크톱 내비게이션 탭 ('팀 피드', '팀 운동 기록', '운동 인증하기') -->
                 <nav class="hidden md:flex items-center bg-[#131D38] p-1 rounded-2xl border border-slate-800">
+                    <button onclick="switchTab('feed')" data-tab="feed" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer">
                         <i data-lucide="flame" class="w-4 h-4"></i>
                         팀 피드
                     </button>
-                    <button onclick="switchTab('records')" data-tab="records" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+                    <button onclick="switchTab('records')" data-tab="records" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer">
                         <i data-lucide="calendar-check" class="w-4 h-4"></i>
                         팀 운동 기록
                     </button>
-                    <button onclick="switchTab('log')" data-tab="log" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+                    <button onclick="switchTab('log')" data-tab="log" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         운동 인증하기
                     </button>
@@ -371,16 +338,16 @@ kgb 운동 기록사이트
                         <img id="header-user-avatar" src="" alt="프로필" class="w-7 h-7 rounded-full object-cover border border-[#FF6B00]/60">
                         <div class="text-left leading-tight">
                             <div class="flex items-center gap-1">
-                                <span id="header-user-number" class="text-[11px] font-black text-[#FF6B00]">#4</span>
-                                <span id="header-user-name" class="text-xs font-bold text-white">채치수</span>
+                                <span id="header-user-number" class="text-[11px] font-black text-[#FF6B00]">#0</span>
+                                <span id="header-user-name" class="text-xs font-bold text-white">팀원</span>
                             </div>
                             <span class="block text-[9px] text-emerald-400 font-semibold">자동로그인 중</span>
                         </div>
                     </div>
-                    <button onclick="confirmResetDemoData()" title="샘플 데이터 초기화" class="p-2 rounded-xl bg-[#131D38] hover:bg-[#1C2541] border border-slate-800 text-gray-400 hover:text-amber-400 transition">
+                    <button onclick="confirmClearAllData()" title="전체 데이터 초기화" class="p-2 rounded-xl bg-[#131D38] hover:bg-[#1C2541] border border-slate-800 text-gray-400 hover:text-amber-400 transition cursor-pointer">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="handleLogout()" title="로그아웃" class="p-2 rounded-xl bg-[#131D38] hover:bg-red-500/20 border border-slate-800 hover:border-red-500/40 text-gray-400 hover:text-red-400 transition">
+                    <button onclick="handleLogout()" title="로그아웃" class="p-2 rounded-xl bg-[#131D38] hover:bg-red-500/20 border border-slate-800 hover:border-red-500/40 text-gray-400 hover:text-red-400 transition cursor-pointer">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -400,9 +367,9 @@ kgb 운동 기록사이트
                             <span class="w-2.5 h-2.5 rounded-full bg-[#FF6B00]"></span>
                             KGB 실시간 워크아웃 피드
                         </h2>
-                        <p class="text-xs sm:text-sm text-gray-400 mt-0.5">개인 운동부터 <span class="text-[#F5C518] font-bold">팀운동 출석 인증</span>까지 모든 훈련 기록이 실시간 공유됩니다.</p>
+                        <p class="text-xs sm:text-sm text-gray-400 mt-0.5">개인 운동부터 <span class="text-[#F5C518] font-bold">팀운동 출석 인증</span>까지 팀원들의 훈련 기록이 실시간으로 공유됩니다.</p>
                     </div>
-                    <button onclick="switchTab('log')" class="px-4 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-orange-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 transition shrink-0">
+                    <button onclick="switchTab('log')" class="px-4 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-orange-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 transition shrink-0 cursor-pointer">
                         <i data-lucide="camera" class="w-4 h-4"></i>
                         오늘 운동 인증하기
                     </button>
@@ -411,12 +378,12 @@ kgb 운동 기록사이트
                 <!-- 종목별 & 팀원별 필터 바 -->
                 <div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-                        <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">전체</button>
-                        <button onclick="setCategoryFilter('팀운동')" data-cat="팀운동" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">🏆 팀운동</button>
-                        <button onclick="setCategoryFilter('농구')" data-cat="농구" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">🏀 농구</button>
-                        <button onclick="setCategoryFilter('헬스')" data-cat="헬스" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">🏋️ 헬스</button>
-                        <button onclick="setCategoryFilter('러닝')" data-cat="러닝" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">🏃 러닝</button>
-                        <button onclick="setCategoryFilter('기타')" data-cat="기타" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">⚡ 기타</button>
+                        <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">전체</button>
+                        <button onclick="setCategoryFilter('팀운동')" data-cat="팀운동" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">🏆 팀운동</button>
+                        <button onclick="setCategoryFilter('농구')" data-cat="농구" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">🏀 농구</button>
+                        <button onclick="setCategoryFilter('헬스')" data-cat="헬스" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">🏋️ 헬스</button>
+                        <button onclick="setCategoryFilter('러닝')" data-cat="러닝" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">🏃 러닝</button>
+                        <button onclick="setCategoryFilter('기타')" data-cat="기타" class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">⚡ 기타</button>
                     </div>
 
                     <div class="flex items-center gap-2">
@@ -442,14 +409,14 @@ kgb 운동 기록사이트
                             🏆 TEAM WORKOUT ATTENDANCE
                         </div>
                         <h2 class="text-lg sm:text-xl font-black text-white">KGB 팀 운동 기록 & 출석률 현황</h2>
-                        <p class="text-xs sm:text-sm text-gray-400 mt-0.5">운동 종류가 <span class="text-[#F5C518] font-bold">'팀운동'</span>으로 인증된 기록을 기준으로 날짜별 출석과 기간별 최고 참석률(출석왕)을 집계합니다.</p>
+                        <p class="text-xs sm:text-sm text-gray-400 mt-0.5">운동 종류가 <span class="text-[#F5C518] font-bold">'팀운동'</span>으로 등록된 기록을 기준으로 날짜별 출석과 기간별 최고 참석률(출석왕 MVP)을 집계합니다.</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <div class="px-3.5 py-2 rounded-xl bg-[#0B132B] border border-slate-800 text-right">
                             <span class="block text-[10px] text-gray-400">총 팀운동 소집일</span>
                             <span id="total-team-sessions-badge" class="text-base font-black text-[#FF6B00]">0일</span>
                         </div>
-                        <button onclick="openTeamWorkoutLog()" class="px-3.5 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/20 transition">
+                        <button onclick="openTeamWorkoutLog()" class="px-3.5 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/20 transition cursor-pointer">
                             <i data-lucide="plus" class="w-4 h-4"></i>
                             팀운동 출석 인증
                         </button>
@@ -462,9 +429,7 @@ kgb 운동 기록사이트
                         <i data-lucide="crown" class="w-4 h-4 text-[#F5C518]"></i>
                         기간별 최고 참석률 1위 (출석왕 MVP)
                     </h3>
-                    <div id="period-mvp-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                        <!-- JS로 동적 렌더링 (최근 1달, 3달, 6달, 1년) -->
-                    </div>
+                    <div id="period-mvp-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
                 </div>
 
                 <!-- 2) 기간 선택 탭별 전체 팀원 참석률 순위 & 비교 그래프 -->
@@ -474,22 +439,19 @@ kgb 운동 기록사이트
                             <h3 class="text-base sm:text-lg font-extrabold text-white">기간별 팀원 참석률 랭킹</h3>
                             <p id="period-range-subtitle" class="text-xs text-gray-400 mt-0.5">선택한 기간 내 팀운동 소집일 대비 개인 출석 비율입니다.</p>
                         </div>
-                        <!-- 기간 선택 버튼 (1달 / 3달 / 6달 / 1년) -->
                         <div class="inline-flex bg-[#0B132B] p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
-                            <button onclick="setAttendancePeriod(30)" data-days="30" class="period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">최근 1달</button>
-                            <button onclick="setAttendancePeriod(90)" data-days="90" class="period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">최근 3달</button>
-                            <button onclick="setAttendancePeriod(180)" data-days="180" class="period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">최근 6달</button>
-                            <button onclick="setAttendancePeriod(365)" data-days="365" class="period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">최근 1년</button>
+                            <button onclick="setAttendancePeriod(30)" data-days="30" class="period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">최근 1달</button>
+                            <button onclick="setAttendancePeriod(90)" data-days="90" class="period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">최근 3달</button>
+                            <button onclick="setAttendancePeriod(180)" data-days="180" class="period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">최근 6달</button>
+                            <button onclick="setAttendancePeriod(365)" data-days="365" class="period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">최근 1년</button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 items-center">
-                        <!-- 좌측: 기간별 참석률 막대 차트 -->
                         <div class="lg:col-span-2 h-60 w-full bg-[#0B132B]/70 rounded-2xl p-4 border border-slate-800/80">
                             <canvas id="periodAttendanceChart"></canvas>
                         </div>
 
-                        <!-- 우측: 기간별 팀원 참석률 상세 테이블 -->
                         <div class="lg:col-span-3 overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
@@ -507,7 +469,7 @@ kgb 운동 기록사이트
                     </div>
                 </div>
 
-                <!-- 3) 월간 참석률 현황 (월 선택 필터 + 가로 막대 차트 + 월간 요약 표) -->
+                <!-- 3) 월간 참석률 현황 (월 선택 필터 + 가로 막대 차트 + 월간 요약 리스트) -->
                 <div class="bg-[#131D38] border border-slate-800 rounded-2xl p-5 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
                         <div>
@@ -519,21 +481,15 @@ kgb 운동 기록사이트
                         </div>
                         <div class="flex items-center gap-2">
                             <label for="month-filter-select" class="text-xs font-bold text-gray-400">조회 월:</label>
-                            <select id="month-filter-select" onchange="setSelectedMonth(this.value)" class="px-3.5 py-2 rounded-xl bg-[#0B132B] border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-[#FF6B00]">
-                                <!-- JS 동적 렌더링 -->
-                            </select>
+                            <select id="month-filter-select" onchange="setSelectedMonth(this.value)" class="px-3.5 py-2 rounded-xl bg-[#0B132B] border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-[#FF6B00]"></select>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 items-center">
-                        <!-- 월간 가로 막대 차트 -->
                         <div class="lg:col-span-3 h-56 w-full bg-[#0B132B]/70 rounded-2xl p-4 border border-slate-800/80">
                             <canvas id="monthlyAttendanceChart"></canvas>
                         </div>
-                        <!-- 월간 팀원별 출석 횟수 & 참석률 카드 리스트 -->
-                        <div id="monthly-member-cards" class="lg:col-span-2 space-y-2.5">
-                            <!-- JS 동적 렌더링 -->
-                        </div>
+                        <div id="monthly-member-cards" class="lg:col-span-2 space-y-2.5"></div>
                     </div>
                 </div>
 
@@ -545,19 +501,15 @@ kgb 운동 기록사이트
                                 <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-400"></i>
                                 날짜별 팀운동 출석부 (전체 기록)
                             </h3>
-                            <p class="text-xs text-gray-400 mt-0.5">'팀운동'으로 인증된 모든 날짜별 팀원 출석(<span class="text-emerald-400 font-bold">O</span>) 및 미참석(<span class="text-gray-500 font-bold">-</span>) 기록입니다.</p>
+                            <p class="text-xs text-gray-400 mt-0.5">'팀운동'으로 등록된 모든 날짜별 팀원 출석(<span class="text-emerald-400 font-bold">O</span>) 및 미참석(<span class="text-gray-500 font-bold">-</span>) 기록입니다.</p>
                         </div>
                         <span id="attendance-matrix-count" class="text-xs font-bold px-3 py-1 rounded-full bg-[#0B132B] border border-slate-700 text-gray-300 self-start sm:self-auto">총 0회 팀운동</span>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
-                            <thead id="attendance-matrix-thead">
-                                <!-- JS 동적 렌더링 -->
-                            </thead>
-                            <tbody id="attendance-matrix-tbody" class="divide-y divide-slate-800/80 text-sm">
-                                <!-- JS 동적 렌더링 -->
-                            </tbody>
+                            <thead id="attendance-matrix-thead"></thead>
+                            <tbody id="attendance-matrix-tbody" class="divide-y divide-slate-800/80 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -574,7 +526,7 @@ kgb 운동 기록사이트
                         </div>
                         <div>
                             <h2 class="text-lg sm:text-xl font-extrabold text-white">운동 인증 등록</h2>
-                            <p class="text-xs text-gray-400">작성자: <span id="form-author-display" class="text-[#FF6B00] font-bold">#4 채치수</span> (자동 고정)</p>
+                            <p class="text-xs text-gray-400">작성자: <span id="form-author-display" class="text-[#FF6B00] font-bold">#0 팀원</span> (자동 고정)</p>
                         </div>
                     </div>
 
@@ -590,9 +542,9 @@ kgb 운동 기록사이트
                                 <div class="flex gap-2">
                                     <input type="number" id="workout-duration" required min="5" max="600" value="60" class="w-full px-4 py-3 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-[#FF6B00]">
                                     <div class="flex gap-1 shrink-0">
-                                        <button type="button" onclick="setDurationPreset(30)" class="px-2.5 py-2 rounded-xl bg-[#1C2541] hover:bg-slate-700 text-xs font-bold text-gray-300">30분</button>
-                                        <button type="button" onclick="setDurationPreset(60)" class="px-2.5 py-2 rounded-xl bg-[#1C2541] hover:bg-slate-700 text-xs font-bold text-gray-300">60분</button>
-                                        <button type="button" onclick="setDurationPreset(120)" class="px-2.5 py-2 rounded-xl bg-[#1C2541] hover:bg-slate-700 text-xs font-bold text-gray-300">120분</button>
+                                        <button type="button" onclick="setDurationPreset(30)" class="px-2.5 py-2 rounded-xl bg-[#1C2541] hover:bg-slate-700 text-xs font-bold text-gray-300 cursor-pointer">30분</button>
+                                        <button type="button" onclick="setDurationPreset(60)" class="px-2.5 py-2 rounded-xl bg-[#1C2541] hover:bg-slate-700 text-xs font-bold text-gray-300 cursor-pointer">60분</button>
+                                        <button type="button" onclick="setDurationPreset(120)" class="px-2.5 py-2 rounded-xl bg-[#1C2541] hover:bg-slate-700 text-xs font-bold text-gray-300 cursor-pointer">120분</button>
                                     </div>
                                 </div>
                             </div>
@@ -603,19 +555,19 @@ kgb 운동 기록사이트
                             <label class="block text-xs font-bold text-gray-300 mb-2">운동 종류 *</label>
                             <input type="hidden" id="workout-category" value="농구">
                             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                                <button type="button" onclick="selectWorkoutCategory('농구')" data-wcat="농구" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                                <button type="button" onclick="selectWorkoutCategory('농구')" data-wcat="농구" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
                                     🏀 농구
                                 </button>
-                                <button type="button" onclick="selectWorkoutCategory('헬스')" data-wcat="헬스" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                                <button type="button" onclick="selectWorkoutCategory('헬스')" data-wcat="헬스" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
                                     🏋️ 헬스
                                 </button>
-                                <button type="button" onclick="selectWorkoutCategory('러닝')" data-wcat="러닝" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                                <button type="button" onclick="selectWorkoutCategory('러닝')" data-wcat="러닝" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
                                     🏃 러닝
                                 </button>
-                                <button type="button" onclick="selectWorkoutCategory('팀운동')" data-wcat="팀운동" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                                <button type="button" onclick="selectWorkoutCategory('팀운동')" data-wcat="팀운동" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
                                     🏆 팀운동
                                 </button>
-                                <button type="button" onclick="selectWorkoutCategory('기타')" data-wcat="기타" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition col-span-2 sm:col-span-1">
+                                <button type="button" onclick="selectWorkoutCategory('기타')" data-wcat="기타" class="wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition col-span-2 sm:col-span-1 cursor-pointer">
                                     ⚡ 기타
                                 </button>
                             </div>
@@ -633,27 +585,20 @@ kgb 운동 기록사이트
                         <!-- 세부 운동 내용 -->
                         <div>
                             <label class="block text-xs font-bold text-gray-300 mb-1.5">세부 운동 내용 *</label>
-                            <textarea id="workout-detail" rows="3" required placeholder="예: 정기 팀운동 참석 - 풀코트 5:5 자체 청백전 및 속공 패턴 훈련" class="w-full px-4 py-3 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm focus:outline-none focus:border-[#FF6B00] leading-relaxed"></textarea>
+                            <textarea id="workout-detail" rows="3" required placeholder="예: 정기 팀운동 참석 - 풀코트 5:5 자체 청백전 및 속공 훈련" class="w-full px-4 py-3 rounded-xl bg-[#0B132B] border border-slate-700 text-white text-sm focus:outline-none focus:border-[#FF6B00] leading-relaxed"></textarea>
                         </div>
 
-                        <!-- 인증샷 첨부 영역 -->
+                        <!-- 인증샷 첨부 영역 (카메라 / 갤러리) -->
                         <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="text-xs font-bold text-gray-300">인증샷 첨부 *</label>
-                                <button type="button" onclick="applySampleWorkoutImage()" class="text-xs font-bold text-[#FF6B00] hover:text-orange-300 flex items-center gap-1 bg-[#FF6B00]/10 px-2.5 py-1 rounded-lg border border-[#FF6B00]/30 transition">
-                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                                    샘플 인증샷 자동 첨부
-                                </button>
-                            </div>
-
+                            <label class="block text-xs font-bold text-gray-300 mb-2">인증샷 첨부 *</label>
                             <label for="workout-photo-input" class="block cursor-pointer rounded-2xl border-2 border-dashed border-slate-700 hover:border-[#FF6B00] bg-[#0B132B]/70 p-4 text-center transition">
-                                <input type="file" id="workout-photo-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                                <input type="file" id="workout-photo-input" accept="image/*" required class="hidden" onchange="handlePhotoUpload(event)">
                                 <div id="photo-placeholder" class="py-5">
                                     <div class="w-12 h-12 rounded-2xl bg-[#1C2541] text-[#FF6B00] flex items-center justify-center mx-auto mb-2.5">
                                         <i data-lucide="camera" class="w-6 h-6"></i>
                                     </div>
                                     <p class="text-sm font-bold text-gray-200">터치하여 인증샷 촬영 또는 앨범 선택</p>
-                                    <p class="text-xs text-gray-500 mt-1">체육관 단체사진, 개인 훈련 인증샷, 러닝 기록 앱 캡처 등을 올려주세요</p>
+                                    <p class="text-xs text-gray-500 mt-1">체육관 인증샷, 웨이트·러닝 기록 사진 등을 첨부해 주세요</p>
                                 </div>
                                 <div id="photo-preview-wrapper" class="hidden relative">
                                     <img id="photo-preview-img" src="" alt="인증샷 미리보기" class="max-h-64 w-auto mx-auto rounded-xl object-contain shadow-lg">
@@ -662,7 +607,7 @@ kgb 운동 기록사이트
                             </label>
                         </div>
 
-                        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#FF6B00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-base shadow-xl shadow-orange-500/25 transition flex items-center justify-center gap-2">
+                        <button type="submit" id="workout-submit-btn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#FF6B00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-base shadow-xl shadow-orange-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="check-circle" class="w-5 h-5"></i>
                             KGB 팀 피드에 인증 올리기
                         </button>
@@ -673,17 +618,17 @@ kgb 운동 기록사이트
 
         <!-- 모바일 하단 고정 탭 바 -->
         <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B132B]/95 backdrop-blur-lg border-t border-slate-800 grid grid-cols-3 h-16">
-            <button onclick="switchTab('feed')" data-tab="feed" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
+            <button onclick="switchTab('feed')" data-tab="feed" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition cursor-pointer">
                 <i data-lucide="flame" class="w-5 h-5"></i>
                 <span>팀 피드</span>
             </button>
-            <button onclick="switchTab('log')" data-tab="log" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
+            <button onclick="switchTab('log')" data-tab="log" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition cursor-pointer">
                 <div class="w-10 h-10 -mt-4 rounded-2xl bg-[#FF6B00] text-white flex items-center justify-center shadow-lg shadow-orange-500/30 border-2 border-[#0B132B]">
                     <i data-lucide="plus" class="w-6 h-6"></i>
                 </div>
                 <span class="text-[#FF6B00]">운동 인증</span>
             </button>
-            <button onclick="switchTab('records')" data-tab="records" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
+            <button onclick="switchTab('records')" data-tab="records" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition cursor-pointer">
                 <i data-lucide="calendar-check" class="w-5 h-5"></i>
                 <span>팀 운동 기록</span>
             </button>
@@ -691,7 +636,7 @@ kgb 운동 기록사이트
     </div>
 
     <!-- ===================================================================== -->
-    <!-- Firebase SDK & 애플리케이션 스크립트 -->
+    <!-- Firebase SDK (kgb-66349 실제 연동) & 애플리케이션 스크립트 -->
     <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -702,8 +647,7 @@ kgb 운동 기록사이트
             signOut,
             onAuthStateChanged,
             setPersistence,
-            browserLocalPersistence,
-            signInWithCustomToken
+            browserLocalPersistence
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
             getFirestore,
@@ -717,15 +661,24 @@ kgb 운동 기록사이트
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
-        // 1. 전역 상수 및 초기 샘플 데이터 (채치수, 송태섭, 강백호 3인 로스터)
+        // 1. 실제 Firebase 프로젝트 (kgb-66349) 설정 & 스토리지 키
         // =========================================================================
-        const STORAGE_KEYS = {
-            MEMBERS: 'kgb_tracker_members_v4',
-            WORKOUTS: 'kgb_tracker_workouts_v4',
-            SIM_SESSION: 'kgb_tracker_sim_google_session_v4'
+        const firebaseConfig = {
+            apiKey: "AIzaSyCM1WvxV9eoFfevowhbvmBKsO0q_3t7Drg",
+            authDomain: "kgb-66349.firebaseapp.com",
+            projectId: "kgb-66349",
+            storageBucket: "kgb-66349.firebasestorage.app",
+            messagingSenderId: "1055270765218",
+            appId: "1:1055270765218:web:dc8df6bb60771a3ea14dfb",
+            measurementId: "G-ZN9KGTWWD5"
         };
 
-        // 오늘 기준 N일 전 날짜 문자열(YYYY-MM-DD) 반환
+        const STORAGE_KEYS = {
+            MEMBERS: 'kgb_tracker_kgb66349_members_v1',
+            WORKOUTS: 'kgb_tracker_kgb66349_workouts_v1',
+            SIM_SESSION: 'kgb_tracker_kgb66349_google_session_v1'
+        };
+
         function getDateOffset(daysAgo) {
             const d = new Date();
             d.setDate(d.getDate() - daysAgo);
@@ -735,241 +688,6 @@ kgb 운동 기록사이트
             return `${year}-${month}-${day}`;
         }
 
-        // 인증샷 SVG 카드 생성기 (외부 이미지 의존성 제거)
-        function createWorkoutCardArt(title, subtitle, color1, color2, emoji) {
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-                <defs>
-                    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="${color1}"/>
-                        <stop offset="100%" stop-color="${color2}"/>
-                    </linearGradient>
-                </defs>
-                <rect width="800" height="500" fill="url(#g)"/>
-                <circle cx="680" cy="110" r="140" fill="rgba(255,255,255,0.08)"/>
-                <circle cx="120" cy="420" r="180" fill="rgba(0,0,0,0.18)"/>
-                <rect x="44" y="44" width="175" height="36" rx="18" fill="rgba(15,37,68,0.9)"/>
-                <text x="131" y="67" fill="#F5C518" font-family="sans-serif" font-weight="900" font-size="15" text-anchor="middle">KGB VERIFIED</text>
-                <text x="400" y="235" font-size="84" text-anchor="middle">${emoji}</text>
-                <text x="400" y="315" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="33" text-anchor="middle">${title}</text>
-                <text x="400" y="358" fill="rgba(255,255,255,0.88)" font-family="sans-serif" font-weight="600" font-size="20" text-anchor="middle">${subtitle}</text>
-            </svg>`;
-            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-        }
-
-        const DEFAULT_MEMBERS = [
-            {
-                id: 'm1',
-                name: '채치수',
-                number: 4,
-                position: '센터 (C)',
-                googleUid: null,
-                avatarUrl: 'https://placehold.co/100x100/0f2544/f5c518?text=%234'
-            },
-            {
-                id: 'm2',
-                name: '송태섭',
-                number: 7,
-                position: '포인트가드 (PG)',
-                googleUid: null,
-                avatarUrl: 'https://placehold.co/100x100/1e3a8a/ffffff?text=%237'
-            },
-            {
-                id: 'm3',
-                name: '강백호',
-                number: 10,
-                position: '파워포워드 (PF)',
-                googleUid: null,
-                avatarUrl: 'https://placehold.co/100x100/dc2626/ffffff?text=%2310'
-            }
-        ];
-
-        // 최근 1달, 3달, 6달, 1년 기간별 출석 통계와 월간 차트가 풍부하게 보이도록 구성된 샘플 기록
-        function buildDefaultWorkouts() {
-            const artTeam = createWorkoutCardArt('KGB TEAM WORKOUT', '정기 팀운동 출석 및 자체 청백전 완료', '#0F2544', '#D97706', '🏆');
-            const artBball = createWorkoutCardArt('INDIVIDUAL SKILLS', '슈팅 및 드리블 개인 훈련 인증', '#1E3A8A', '#FF6B00', '🏀');
-            const artRun = createWorkoutCardArt('CONDITIONING RUN', '체력 강화 인터벌 러닝 인증', '#065F46', '#059669', '🏃');
-            const artGym = createWorkoutCardArt('WEIGHT TRAINING', '코어 & 하체 스트렝스 훈련 인증', '#312E81', '#6D28D9', '🏋️');
-
-            // 날짜별 팀운동 세션 정의 (최근 1년 ~ 최근 1달 분포)
-            // d0(오늘): 채치수, 송태섭, 강백호 전원 출석 (3/3)
-            // d7(7일 전): 채치수, 송태섭 출석 (2/3)
-            // d14(14일 전): 채치수, 강백호 출석 (2/3)
-            // d21(21일 전): 채치수, 송태섭, 강백호 전원 출석 (3/3)
-            // d45(45일 전 - 최근 3달): 송태섭, 강백호 출석 (2/3)
-            // d65(65일 전 - 최근 3달): 송태섭 단독 출석 (1/3)
-            // d120(120일 전 - 최근 6달): 강백호, 채치수 출석 (2/3)
-            // d150(150일 전 - 최근 6달): 강백호 단독 출석 (1/3)
-            // d240(240일 전 - 최근 1년): 채치수, 송태섭 출석 (2/3)
-            // d300(300일 전 - 최근 1년): 채치수 단독 출석 (1/3)
-            const d0 = getDateOffset(0);
-            const d7 = getDateOffset(7);
-            const d14 = getDateOffset(14);
-            const d21 = getDateOffset(21);
-            const d45 = getDateOffset(45);
-            const d65 = getDateOffset(65);
-            const d120 = getDateOffset(120);
-            const d150 = getDateOffset(150);
-            const d240 = getDateOffset(240);
-            const d300 = getDateOffset(300);
-
-            return [
-                // [최근 1달 내 팀운동 #1 - 전원 출석]
-                {
-                    id: 'tw_1', memberId: 'm1', date: d0, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 참석! 풀코트 5:5 연습경기 및 리바운드·박스아웃 전술 훈련',
-                    imageUrl: artTeam, cheers: ['m2', 'm3'],
-                    comments: [{ id: 'c1', memberId: 'm2', text: '오늘 팀운동 호흡 최고였습니다!', createdAt: '방금 전' }],
-                    createdAt: Date.now() - 1000 * 60 * 15
-                },
-                {
-                    id: 'tw_2', memberId: 'm2', date: d0, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 출석 인증 - 투맨게임 픽앤롤 및 속공 트랜지션 점검',
-                    imageUrl: artTeam, cheers: ['m1', 'm3'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 20
-                },
-                {
-                    id: 'tw_3', memberId: 'm3', date: d0, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 출석! 리바운드 15개 달성 및 풋백 득점 연습',
-                    imageUrl: artTeam, cheers: ['m1'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 25
-                },
-
-                // [개인 운동 샘플 1]
-                {
-                    id: 'ind_1', memberId: 'm2', date: getDateOffset(2), category: '러닝', duration: 50,
-                    detail: '인터벌 러닝 7km (평균 페이스 4분 25초) + 사이드 스텝 민첩성 코어 훈련',
-                    imageUrl: artRun, cheers: ['m1'],
-                    comments: [{ id: 'c2', memberId: 'm3', text: '태섭이 형 체력 괴물이네!', createdAt: '1일 전' }],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 40
-                },
-
-                // [최근 1달 내 팀운동 #2 - 채치수, 송태섭 출석]
-                {
-                    id: 'tw_4', memberId: 'm1', date: d7, category: '팀운동', duration: 120,
-                    detail: '주말 팀운동 출석 인증 - 존 디펜스 로테이션 및 하프코트 세트 오펜스',
-                    imageUrl: artTeam, cheers: ['m2'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 7
-                },
-                {
-                    id: 'tw_5', memberId: 'm2', date: d7, category: '팀운동', duration: 120,
-                    detail: '주말 팀운동 참석 완료 - 가드진 볼 핸들링 및 압박 수비 훈련',
-                    imageUrl: artTeam, cheers: ['m1'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 7 - 5000
-                },
-
-                // [개인 운동 샘플 2]
-                {
-                    id: 'ind_2', memberId: 'm3', date: getDateOffset(10), category: '헬스', duration: 90,
-                    detail: '하체 스쿼트 5세트 & 서전트 점프 강화 플라이오메트릭 루틴',
-                    imageUrl: artGym, cheers: ['m1', 'm2'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 10
-                },
-
-                // [최근 1달 내 팀운동 #3 - 채치수, 강백호 출석]
-                {
-                    id: 'tw_6', memberId: 'm1', date: d14, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 출석 - 인사이더 포스트 플레이 및 팀 자유투 집중 훈련',
-                    imageUrl: artTeam, cheers: ['m3'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 14
-                },
-                {
-                    id: 'tw_7', memberId: 'm3', date: d14, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 출석 완료 - 스크린 플레이 및 미들슛 100개 성공',
-                    imageUrl: artTeam, cheers: ['m1'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 14 - 5000
-                },
-
-                // [최근 1달 내 팀운동 #4 - 전원 출석]
-                {
-                    id: 'tw_8', memberId: 'm1', date: d21, category: '팀운동', duration: 120,
-                    detail: '월초 정기 팀운동 출석 - 친선 교류전 대비 전술 점검',
-                    imageUrl: artTeam, cheers: ['m2', 'm3'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 21
-                },
-                {
-                    id: 'tw_9', memberId: 'm2', date: d21, category: '팀운동', duration: 120,
-                    detail: '월초 정기 팀운동 출석 - 속공 전개 및 3점슛 스페이싱 훈련',
-                    imageUrl: artTeam, cheers: ['m1'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 21 - 5000
-                },
-                {
-                    id: 'tw_10', memberId: 'm3', date: d21, category: '팀운동', duration: 120,
-                    detail: '월초 정기 팀운동 출석 - 수비 리바운드 및 첫 패스 연결 연습',
-                    imageUrl: artTeam, cheers: ['m1'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 21 - 9000
-                },
-
-                // [개인 농구 샘플]
-                {
-                    id: 'ind_3', memberId: 'm1', date: getDateOffset(25), category: '농구', duration: 80,
-                    detail: '야간 야외 코트 개인 훅슛 150개 및 자유투 50개 연습',
-                    imageUrl: artBball, cheers: ['m2'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 25
-                },
-
-                // [최근 3달 구간 팀운동 (45일 전, 65일 전) -> 송태섭 출석 우세]
-                {
-                    id: 'tw_11', memberId: 'm2', date: d45, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 출석 - 하프코트 프레스 수비 훈련',
-                    imageUrl: artTeam, cheers: ['m3'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 45
-                },
-                {
-                    id: 'tw_12', memberId: 'm3', date: d45, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 출석 - 골밑 수비 및 박스아웃 집중 훈련',
-                    imageUrl: artTeam, cheers: ['m2'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 45 - 5000
-                },
-                {
-                    id: 'tw_13', memberId: 'm2', date: d65, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 출석 - 가드진 전술 미팅 및 실전 스크리미지',
-                    imageUrl: artTeam, cheers: ['m1'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 65
-                },
-
-                // [최근 6달 구간 팀운동 (120일 전, 150일 전) -> 강백호 출석 우세]
-                {
-                    id: 'tw_14', memberId: 'm3', date: d120, category: '팀운동', duration: 120,
-                    detail: '하계 팀운동 출석 - 체력 서킷 및 풀코트 경기',
-                    imageUrl: artTeam, cheers: ['m1'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 120
-                },
-                {
-                    id: 'tw_15', memberId: 'm1', date: d120, category: '팀운동', duration: 120,
-                    detail: '하계 팀운동 출석 - 골밑 수비 로테이션 점검',
-                    imageUrl: artTeam, cheers: ['m3'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 120 - 5000
-                },
-                {
-                    id: 'tw_16', memberId: 'm3', date: d150, category: '팀운동', duration: 120,
-                    detail: '정기 팀운동 출석 - 리바운드 및 속공 피니시 훈련',
-                    imageUrl: artTeam, cheers: ['m2'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 150
-                },
-
-                // [최근 1년 구간 팀운동 (240일 전, 300일 전) -> 채치수 출석 우세]
-                {
-                    id: 'tw_17', memberId: 'm1', date: d240, category: '팀운동', duration: 120,
-                    detail: '상반기 정기 팀운동 출석 - 팀 전술 기본기 훈련',
-                    imageUrl: artTeam, cheers: ['m2'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 240
-                },
-                {
-                    id: 'tw_18', memberId: 'm2', date: d240, category: '팀운동', duration: 120,
-                    detail: '상반기 정기 팀운동 출석 - 볼 무브먼트 및 컷인 플레이',
-                    imageUrl: artTeam, cheers: ['m1'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 240 - 5000
-                },
-                {
-                    id: 'tw_19', memberId: 'm1', date: d300, category: '팀운동', duration: 120,
-                    detail: '시즌 개막 대비 정기 팀운동 출석 완료',
-                    imageUrl: artTeam, cheers: ['m2', 'm3'], comments: [],
-                    createdAt: Date.now() - 1000 * 60 * 60 * 24 * 300
-                }
-            ];
-        }
-
-        // 앱 상태 관리
         const appState = {
             members: [],
             workouts: [],
@@ -978,10 +696,13 @@ kgb 운동 기록사이트
             activeTab: 'feed',
             categoryFilter: 'ALL',
             memberFilter: 'ALL',
-            selectedPeriodDays: 30, // 기본: 최근 1달(30일)
-            selectedMonth: '',      // YYYY-MM 형식
+            selectedPeriodDays: 30,
+            selectedMonth: '',
             uploadedImageDataUrl: '',
             useCloud: false,
+            firestoreReady: false,
+            unsubMembers: null,
+            unsubWorkouts: null,
             broadcastChannel: null,
             charts: {
                 periodBar: null,
@@ -992,22 +713,24 @@ kgb 운동 기록사이트
         let firebaseApp = null;
         let auth = null;
         let db = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kgb-basketball-tracker';
 
         // =========================================================================
-        // 2. 초기화, BroadcastChannel & Firebase 실시간 동기화
+        // 2. 초기화, Firebase 연결 & 실시간 동기화
         // =========================================================================
         async function initApp() {
             const dateInput = document.getElementById('workout-date');
             if (dateInput) dateInput.value = getDateOffset(0);
 
-            // 동일 브라우저 내 다중 탭 실시간 동기화를 위한 BroadcastChannel
             if ('BroadcastChannel' in window) {
-                appState.broadcastChannel = new BroadcastChannel('kgb_workout_sync_channel');
+                appState.broadcastChannel = new BroadcastChannel('kgb_workout_sync_kgb66349');
                 appState.broadcastChannel.onmessage = (event) => {
-                    if (event.data?.type === 'SYNC_UPDATED') {
+                    if (event.data?.type === 'SYNC_UPDATED' && !appState.firestoreReady) {
                         loadLocalData();
-                        if (appState.currentPlayer) renderAllViews();
+                        if (appState.currentPlayer) {
+                            const updatedSelf = appState.members.find(m => m.id === appState.currentPlayer.id);
+                            if (updatedSelf) appState.currentPlayer = updatedSelf;
+                            renderAllViews();
+                        }
                     }
                 };
             }
@@ -1015,71 +738,84 @@ kgb 운동 기록사이트
             loadLocalData();
 
             try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    firebaseApp = initializeApp(firebaseConfig);
-                    auth = getAuth(firebaseApp);
-                    db = getFirestore(firebaseApp);
+                firebaseApp = initializeApp(firebaseConfig);
+                auth = getAuth(firebaseApp);
+                db = getFirestore(firebaseApp);
 
-                    await setPersistence(auth, browserLocalPersistence);
-                    appState.useCloud = true;
+                await setPersistence(auth, browserLocalPersistence);
+                appState.useCloud = true;
 
-                    const badge = document.getElementById('cloud-mode-badge');
-                    if (badge) {
-                        badge.textContent = '클라우드 실시간 연동';
-                        badge.className = 'text-emerald-400 font-semibold';
+                updateCloudStatusUI(true);
+
+                document.getElementById('auth-checking-box').classList.remove('hidden');
+                onAuthStateChanged(auth, async (user) => {
+                    document.getElementById('auth-checking-box').classList.add('hidden');
+                    if (user) {
+                        setupFirestoreListeners();
+                        onAuthenticatedUser({
+                            uid: user.uid,
+                            displayName: user.displayName || 'KGB 팀원',
+                            email: user.email || '',
+                            photoURL: user.photoURL || 'https://placehold.co/100x100/ff6b00/ffffff?text=KGB',
+                            isSimulated: false
+                        });
+                    } else {
+                        checkFallbackAutoLogin();
                     }
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        try {
-                            await signInWithCustomToken(auth, __initial_auth_token);
-                        } catch (e) {
-                            console.warn('커스텀 토큰 생략:', e);
-                        }
-                    }
-
-                    document.getElementById('auth-checking-box').classList.remove('hidden');
-                    onAuthStateChanged(auth, async (user) => {
-                        document.getElementById('auth-checking-box').classList.add('hidden');
-                        if (user) {
-                            await setupFirestoreListeners();
-                            onAuthenticatedUser({
-                                uid: user.uid,
-                                displayName: user.displayName || 'KGB 팀원',
-                                email: user.email || 'kgb.member@gmail.com',
-                                photoURL: user.photoURL || 'https://placehold.co/100x100/ff6b00/ffffff?text=KGB',
-                                isSimulated: false
-                            });
-                        } else {
-                            checkSimulatedAutoLogin();
-                        }
-                    });
-                    return;
-                }
+                });
+                return;
             } catch (err) {
-                console.warn('Firebase 미설정, 로컬 실시간 동기화 모드로 실행:', err);
+                console.warn('Firebase 초기화 예외, 로컬 동기화 폴백 사용:', err);
+                appState.useCloud = false;
+                updateCloudStatusUI(false);
             }
 
-            appState.useCloud = false;
-            checkSimulatedAutoLogin();
+            checkFallbackAutoLogin();
             window.addEventListener('storage', (e) => {
-                if (e.key === STORAGE_KEYS.MEMBERS || e.key === STORAGE_KEYS.WORKOUTS) {
+                if ((e.key === STORAGE_KEYS.MEMBERS || e.key === STORAGE_KEYS.WORKOUTS) && !appState.firestoreReady) {
                     loadLocalData();
-                    if (appState.currentPlayer) renderAllViews();
+                    if (appState.currentPlayer) {
+                        const updatedSelf = appState.members.find(m => m.id === appState.currentPlayer.id);
+                        if (updatedSelf) appState.currentPlayer = updatedSelf;
+                        renderAllViews();
+                    }
                 }
             });
+        }
+
+        function updateCloudStatusUI(isConnected) {
+            const loginBadge = document.getElementById('cloud-mode-badge');
+            const headerStatus = document.getElementById('header-sync-status');
+            if (isConnected) {
+                if (loginBadge) {
+                    loginBadge.textContent = 'Firebase 연결됨 (kgb-66349)';
+                    loginBadge.className = 'text-emerald-400 font-semibold';
+                }
+                if (headerStatus) {
+                    headerStatus.textContent = 'Firebase 실시간 연결됨 (kgb-66349)';
+                    headerStatus.className = 'text-[11px] text-emerald-400 font-semibold hidden sm:block';
+                }
+            } else {
+                if (loginBadge) {
+                    loginBadge.textContent = '로컬 동기화 모드';
+                    loginBadge.className = 'text-amber-400 font-semibold';
+                }
+                if (headerStatus) {
+                    headerStatus.textContent = '로컬 저장소 동기화 모드';
+                    headerStatus.className = 'text-[11px] text-amber-400 font-semibold hidden sm:block';
+                }
+            }
         }
 
         function loadLocalData() {
             try {
                 const rawMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
                 const rawWorkouts = localStorage.getItem(STORAGE_KEYS.WORKOUTS);
-                appState.members = rawMembers ? JSON.parse(rawMembers) : JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
-                appState.workouts = rawWorkouts ? JSON.parse(rawWorkouts) : buildDefaultWorkouts();
-                if (!rawMembers) saveLocalData(false);
+                appState.members = rawMembers ? JSON.parse(rawMembers) : [];
+                appState.workouts = rawWorkouts ? JSON.parse(rawWorkouts) : [];
             } catch (e) {
-                appState.members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
-                appState.workouts = buildDefaultWorkouts();
+                appState.members = [];
+                appState.workouts = [];
             }
         }
 
@@ -1091,48 +827,59 @@ kgb 운동 기록사이트
                     appState.broadcastChannel.postMessage({ type: 'SYNC_UPDATED' });
                 }
             } catch (e) {
-                console.warn('로컬 저장소 용량 경고:', e);
+                console.warn('로컬 저장소 저장 오류:', e);
             }
         }
 
-        async function setupFirestoreListeners() {
-            if (!db || !auth?.currentUser) return;
-            const membersCol = collection(db, 'artifacts', appId, 'public', 'data', 'kgb_members');
-            const workoutsCol = collection(db, 'artifacts', appId, 'public', 'data', 'kgb_workouts');
+        function setupFirestoreListeners() {
+            if (!db) return;
+            if (appState.unsubMembers) appState.unsubMembers();
+            if (appState.unsubWorkouts) appState.unsubWorkouts();
 
-            const snap = await getDocs(membersCol);
-            if (snap.empty) {
-                for (const m of DEFAULT_MEMBERS) {
-                    await setDoc(doc(membersCol, m.id), m);
-                }
-                for (const w of buildDefaultWorkouts()) {
-                    await setDoc(doc(workoutsCol, w.id), w);
-                }
-            }
+            const membersCol = collection(db, 'kgb_members');
+            const workoutsCol = collection(db, 'kgb_workouts');
 
-            onSnapshot(membersCol, (snapshot) => {
+            appState.unsubMembers = onSnapshot(membersCol, (snapshot) => {
+                appState.firestoreReady = true;
+                updateCloudStatusUI(true);
                 const list = [];
                 snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
-                if (list.length > 0) {
-                    appState.members = list.sort((a, b) => a.number - b.number);
-                    if (appState.currentGoogleUser) {
-                        const matched = appState.members.find(m => m.googleUid === appState.currentGoogleUser.uid);
-                        if (matched) appState.currentPlayer = matched;
-                    }
-                    if (appState.currentPlayer) renderAllViews();
-                }
-            }, (err) => console.error('멤버 동기화 오류:', err));
+                appState.members = list.sort((a, b) => a.number - b.number);
+                saveLocalData(false);
 
-            onSnapshot(workoutsCol, (snapshot) => {
+                if (appState.currentGoogleUser) {
+                    const matched = appState.members.find(m => m.googleUid === appState.currentGoogleUser.uid);
+                    if (matched) {
+                        appState.currentPlayer = matched;
+                        enterMainApp();
+                        return;
+                    } else if (!document.getElementById('onboarding-screen').classList.contains('hidden')) {
+                        showOnboardingScreen(appState.currentGoogleUser);
+                    }
+                }
+                if (appState.currentPlayer) renderAllViews();
+            }, (err) => {
+                console.warn('Firestore 멤버 권한/연결 폴백:', err.code);
+                appState.firestoreReady = false;
+                updateCloudStatusUI(false);
+            });
+
+            appState.unsubWorkouts = onSnapshot(workoutsCol, (snapshot) => {
+                appState.firestoreReady = true;
                 const list = [];
                 snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
                 appState.workouts = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                saveLocalData(false);
+
                 if (appState.currentPlayer) renderAllViews();
-            }, (err) => console.error('워크아웃 동기화 오류:', err));
+            }, (err) => {
+                console.warn('Firestore 워크아웃 권한/연결 폴백:', err.code);
+                appState.firestoreReady = false;
+            });
         }
 
         // =========================================================================
-        // 3. Google 로그인, 자동 로그인 유지 & 최초 선수 프로필 연동
+        // 3. Google 로그인, 자동 로그인 유지 & 최초 1회 로스터 합류 온보딩
         // =========================================================================
         window.handleGoogleLogin = async function() {
             if (appState.useCloud && auth) {
@@ -1143,32 +890,49 @@ kgb 운동 기록사이트
                     showToast('Google 계정으로 로그인되었습니다.', 'success');
                     return;
                 } catch (error) {
-                    console.warn('Google 팝업 제한 환경:', error.code);
-                    showToast('미리보기 환경에서는 아래 테스트 선수 버튼으로 즉시 자동 로그인할 수 있습니다.', 'info');
+                    console.warn('Google 팝업 안내:', error.code);
+                    if (error.code === 'auth/configuration-not-found') {
+                        showToast('Firebase 콘솔 Authentication에서 Google 제공업체를 사용 설정 후 저장해 주세요.', 'error');
+                    } else if (error.code === 'auth/unauthorized-domain') {
+                        showToast('Firebase 콘솔 승인된 도메인에 현재 주소를 추가하거나 아래 세션으로 진행해 주세요.', 'info');
+                    } else {
+                        showToast('팝업이 제한된 환경입니다. 아래 입력란으로 Google 세션을 진행해 주세요.', 'info');
+                    }
                     return;
                 }
             }
-            loginWithSimulatedGoogle('m1');
+            loginWithFallbackGoogle();
         };
 
-        window.loginWithSimulatedGoogle = function(memberId) {
-            const target = appState.members.find(m => m.id === memberId) || appState.members[0];
-            const simUser = {
-                uid: `google_${target.id}`,
-                displayName: `${target.name} (Google)`,
-                email: `${target.id}@kgb-basketball.team`,
-                photoURL: target.avatarUrl,
+        window.loginWithFallbackGoogle = function() {
+            const nameInput = document.getElementById('fallback-google-name')?.value.trim() || '';
+            const emailInput = document.getElementById('fallback-google-email')?.value.trim() || '';
+            const displayName = nameInput || 'KGB 팀원';
+            const email = emailInput || `member_${Date.now().toString().slice(-4)}@kgb-team.local`;
+            const uidSeed = email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+
+            const googleUser = {
+                uid: `google_${uidSeed}`,
+                displayName,
+                email,
+                photoURL: `https://placehold.co/100x100/ff6b00/ffffff?text=${encodeURIComponent(displayName.slice(0, 2))}`,
                 isSimulated: true
             };
-            localStorage.setItem(STORAGE_KEYS.SIM_SESSION, JSON.stringify(simUser));
-            onAuthenticatedUser(simUser);
-            showToast(`${target.name} 선수로 자동 로그인 설정 완료!`, 'success');
+            localStorage.setItem(STORAGE_KEYS.SIM_SESSION, JSON.stringify(googleUser));
+            if (db && appState.useCloud) {
+                setupFirestoreListeners();
+            }
+            onAuthenticatedUser(googleUser);
+            showToast('Google 세션이 연결되었습니다. 로스터 프로필을 설정해 주세요.', 'success');
         };
 
-        function checkSimulatedAutoLogin() {
+        function checkFallbackAutoLogin() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEYS.SIM_SESSION);
                 if (saved) {
+                    if (db && appState.useCloud) {
+                        setupFirestoreListeners();
+                    }
                     onAuthenticatedUser(JSON.parse(saved));
                 }
             } catch (e) {
@@ -1178,16 +942,7 @@ kgb 운동 기록사이트
 
         function onAuthenticatedUser(googleUser) {
             appState.currentGoogleUser = googleUser;
-            let player = appState.members.find(m => m.googleUid === googleUser.uid);
-
-            if (!player && googleUser.uid.startsWith('google_')) {
-                const rawId = googleUser.uid.replace('google_', '');
-                player = appState.members.find(m => m.id === rawId);
-                if (player) {
-                    player.googleUid = googleUser.uid;
-                    saveLocalData();
-                }
-            }
+            const player = appState.members.find(m => m.googleUid === googleUser.uid);
 
             if (player) {
                 appState.currentPlayer = player;
@@ -1205,25 +960,32 @@ kgb 운동 기록사이트
             document.getElementById('onboarding-google-avatar').src = googleUser.photoURL;
             document.getElementById('onboarding-google-name').textContent = `${googleUser.displayName}님 환영합니다!`;
             document.getElementById('onboarding-google-email').textContent = googleUser.email;
-            document.getElementById('new-player-name').value = googleUser.displayName.replace(' (Google)', '');
 
-            const container = document.getElementById('unlinked-roster-list');
-            container.innerHTML = appState.members.map(m => {
-                const isLinked = Boolean(m.googleUid && m.googleUid !== googleUser.uid);
-                return `
-                    <button type="button" ${isLinked ? 'disabled' : `onclick="linkExistingMember('${m.id}')"`}
-                        class="p-3 rounded-2xl border text-left transition ${isLinked
-                            ? 'bg-[#0B132B]/40 border-slate-800 opacity-50 cursor-not-allowed'
-                            : 'bg-[#0B132B] hover:bg-[#FF6B00]/15 border-slate-700 hover:border-[#FF6B00] cursor-pointer'}">
+            const nameField = document.getElementById('new-player-name');
+            if (nameField && !nameField.value && googleUser.displayName && googleUser.displayName !== 'KGB 팀원') {
+                nameField.value = googleUser.displayName;
+            }
+
+            const unlinkedMembers = appState.members.filter(m => !m.googleUid);
+            const section = document.getElementById('unlinked-roster-section');
+            const listEl = document.getElementById('unlinked-roster-list');
+
+            if (unlinkedMembers.length > 0) {
+                section.classList.remove('hidden');
+                listEl.innerHTML = unlinkedMembers.map(m => `
+                    <button type="button" onclick="linkExistingMember('${m.id}')" class="p-3 rounded-2xl bg-[#0B132B] hover:bg-[#FF6B00]/15 border border-slate-700 hover:border-[#FF6B00] text-left transition cursor-pointer">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-black text-[#FF6B00]">#${m.number}</span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1C2541] text-gray-400">${isLinked ? '연동됨' : '선택'}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1C2541] text-gray-300">연결</span>
                         </div>
-                        <p class="text-sm font-bold text-white mt-1">${m.name}</p>
-                        <p class="text-[11px] text-gray-400">${m.position}</p>
+                        <p class="text-sm font-bold text-white mt-1">${escapeHtml(m.name)}</p>
+                        <p class="text-[11px] text-gray-400">${escapeHtml(m.position)}</p>
                     </button>
-                `;
-            }).join('');
+                `).join('');
+            } else {
+                section.classList.add('hidden');
+                listEl.innerHTML = '';
+            }
             lucide.createIcons();
         }
 
@@ -1237,14 +999,17 @@ kgb 운동 기록사이트
                 member.avatarUrl = appState.currentGoogleUser.photoURL;
             }
 
-            if (appState.useCloud && db) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'kgb_members', member.id), member);
-            } else {
-                saveLocalData();
+            if (db && appState.useCloud) {
+                try {
+                    await setDoc(doc(db, 'kgb_members', member.id), member);
+                } catch (err) {
+                    console.warn('Firestore 저장 폴백:', err);
+                }
             }
+            saveLocalData();
 
             appState.currentPlayer = member;
-            showToast(`#${member.number} ${member.name} 프로필과 연결되었습니다!`, 'success');
+            showToast(`#${member.number} ${member.name} 로스터와 연결되었습니다!`, 'success');
             enterMainApp();
         };
 
@@ -1256,7 +1021,16 @@ kgb 운동 기록사이트
             const number = parseInt(document.getElementById('new-player-number').value, 10);
             const position = document.getElementById('new-player-position').value;
 
-            if (!name || isNaN(number)) return;
+            if (!name || isNaN(number)) {
+                showToast('이름과 등번호를 정확히 입력해 주세요.', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('onboarding-submit-btn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '로스터 등록 중...';
+            }
 
             const newMember = {
                 id: 'm_' + Date.now(),
@@ -1267,16 +1041,27 @@ kgb 운동 기록사이트
                 avatarUrl: appState.currentGoogleUser.photoURL || `https://placehold.co/100x100/ff6b00/ffffff?text=%23${number}`
             };
 
-            appState.members.push(newMember);
+            if (db && appState.useCloud) {
+                try {
+                    await setDoc(doc(db, 'kgb_members', newMember.id), newMember);
+                } catch (err) {
+                    console.warn('Firestore 저장 폴백(보안 규칙 확인 필요):', err);
+                }
+            }
 
-            if (appState.useCloud && db) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'kgb_members', newMember.id), newMember);
-            } else {
-                saveLocalData();
+            if (!appState.members.some(m => m.id === newMember.id)) {
+                appState.members.push(newMember);
+                appState.members.sort((a, b) => a.number - b.number);
+            }
+            saveLocalData();
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '로스터 합류 및 시작하기';
             }
 
             appState.currentPlayer = newMember;
-            showToast(`KGB 신규 선수 #${number} ${name} 등록 완료!`, 'success');
+            showToast(`KGB 로스터 합류 완료! #${number} ${name}`, 'success');
             enterMainApp();
         };
 
@@ -1291,8 +1076,8 @@ kgb 운동 기록사이트
             document.getElementById('header-user-name').textContent = p.name;
             document.getElementById('form-author-display').textContent = `#${p.number} ${p.name}`;
 
-            selectWorkoutCategory('농구');
-            switchTab('feed');
+            selectWorkoutCategory(document.getElementById('workout-category')?.value || '농구');
+            switchTab(appState.activeTab || 'feed');
             renderAllViews();
         }
 
@@ -1325,7 +1110,7 @@ kgb 운동 기록사이트
 
             document.querySelectorAll('.nav-tab-btn').forEach(btn => {
                 const isActive = btn.dataset.tab === tabName;
-                btn.className = `nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition ${
+                btn.className = `nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer ${
                     isActive ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/20' : 'text-gray-400 hover:text-white'
                 }`;
             });
@@ -1333,7 +1118,7 @@ kgb 운동 기록사이트
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
                 if (btn.dataset.tab === 'log') return;
                 const isActive = btn.dataset.tab === tabName;
-                btn.className = `mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition ${
+                btn.className = `mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition cursor-pointer ${
                     isActive ? 'text-[#FF6B00]' : 'text-gray-500 hover:text-gray-300'
                 }`;
             });
@@ -1347,10 +1132,6 @@ kgb 운동 기록사이트
         window.openTeamWorkoutLog = function() {
             switchTab('log');
             selectWorkoutCategory('팀운동');
-            const detailEl = document.getElementById('workout-detail');
-            if (detailEl && !detailEl.value.trim()) {
-                detailEl.value = '정기 팀운동 출석 인증 - 풀코트 팀 연습경기 및 전술 훈련';
-            }
         };
 
         window.setCategoryFilter = function(cat) {
@@ -1367,7 +1148,7 @@ kgb 운동 기록사이트
         function renderFilterButtons() {
             document.querySelectorAll('.cat-filter-btn').forEach(btn => {
                 const active = btn.dataset.cat === appState.categoryFilter;
-                btn.className = `cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                btn.className = `cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                     active
                         ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/20'
                         : 'bg-[#131D38] border border-slate-800 text-gray-400 hover:text-white hover:border-slate-700'
@@ -1378,8 +1159,8 @@ kgb 운동 기록사이트
             if (select) {
                 const currentVal = appState.memberFilter;
                 select.innerHTML = `<option value="ALL">전체 팀원 (${appState.members.length}명)</option>` +
-                    appState.members.map(m => `<option value="${m.id}">#${m.number} ${m.name}</option>`).join('');
-                select.value = currentVal;
+                    appState.members.map(m => `<option value="${m.id}">#${m.number} ${escapeHtml(m.name)}</option>`).join('');
+                select.value = appState.members.some(m => m.id === currentVal) ? currentVal : 'ALL';
             }
         }
 
@@ -1418,12 +1199,16 @@ kgb 운동 기록사이트
 
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="col-span-full bg-[#131D38] border border-slate-800 rounded-3xl p-10 text-center">
-                        <div class="w-14 h-14 rounded-2xl bg-[#1C2541] text-gray-500 flex items-center justify-center mx-auto mb-3">
-                            <i data-lucide="calendar-x" class="w-7 h-7"></i>
+                    <div class="col-span-full bg-[#131D38] border border-slate-800 rounded-3xl p-10 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-[#1C2541] text-[#FF6B00] flex items-center justify-center mx-auto">
+                            <i data-lucide="dumbbell" class="w-7 h-7"></i>
                         </div>
-                        <p class="text-base font-bold text-gray-300">조건에 맞는 운동 인증 기록이 없습니다.</p>
-                        <p class="text-xs text-gray-500 mt-1">운동 인증하기에서 첫 번째 기록을 등록해 보세요!</p>
+                        <p class="text-base font-bold text-gray-200">아직 등록된 운동 인증 기록이 없습니다.</p>
+                        <p class="text-xs text-gray-400">첫 번째 운동 인증샷과 기록을 등록해 KGB 팀 피드를 시작해 보세요!</p>
+                        <button onclick="switchTab('log')" class="mt-2 px-4 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            운동 인증하러 가기
+                        </button>
                     </div>
                 `;
                 lucide.createIcons();
@@ -1431,7 +1216,7 @@ kgb 운동 기록사이트
             }
 
             container.innerHTML = filtered.map(w => {
-                const author = appState.members.find(m => m.id === w.memberId) || { name: '팀원', number: 0, position: '', avatarUrl: '' };
+                const author = appState.members.find(m => m.id === w.memberId) || { name: '팀원', number: 0, position: '', avatarUrl: 'https://placehold.co/100x100/1c2541/ffffff?text=KGB' };
                 const badge = getCategoryBadge(w.category);
                 const cheers = Array.isArray(w.cheers) ? w.cheers : [];
                 const comments = Array.isArray(w.comments) ? w.comments : [];
@@ -1442,7 +1227,7 @@ kgb 운동 기록사이트
                     const cAuthor = appState.members.find(m => m.id === c.memberId) || { name: '팀원', number: '?' };
                     return `
                         <div class="flex items-start gap-2 text-xs bg-[#0B132B]/90 px-3 py-2 rounded-xl border border-slate-800/80">
-                            <span class="font-bold text-[#FF6B00] shrink-0">#${cAuthor.number} ${cAuthor.name}</span>
+                            <span class="font-bold text-[#FF6B00] shrink-0">#${cAuthor.number} ${escapeHtml(cAuthor.name)}</span>
                             <span class="text-gray-300 break-all flex-1">${escapeHtml(c.text)}</span>
                             <span class="text-[10px] text-gray-500 shrink-0">${c.createdAt || ''}</span>
                         </div>
@@ -1453,12 +1238,12 @@ kgb 운동 기록사이트
                     <article class="bg-[#131D38] border ${w.category === '팀운동' ? 'border-[#F5C518]/30' : 'border-slate-800'} hover:border-slate-700 rounded-3xl overflow-hidden flex flex-col shadow-lg transition">
                         <div class="p-4 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-3">
-                                <img src="${author.avatarUrl}" alt="${author.name}" class="w-10 h-10 rounded-full object-cover border border-[#FF6B00]/40">
+                                <img src="${author.avatarUrl}" alt="${escapeHtml(author.name)}" class="w-10 h-10 rounded-full object-cover border border-[#FF6B00]/40">
                                 <div>
                                     <div class="flex items-center gap-1.5">
                                         <span class="text-xs font-black text-[#FF6B00]">#${author.number}</span>
-                                        <span class="text-sm font-extrabold text-white">${author.name}</span>
-                                        <span class="text-[11px] text-gray-500">· ${author.position}</span>
+                                        <span class="text-sm font-extrabold text-white">${escapeHtml(author.name)}</span>
+                                        <span class="text-[11px] text-gray-500">· ${escapeHtml(author.position)}</span>
                                     </div>
                                     <p class="text-[11px] text-gray-400">${w.date} · <span class="text-amber-400 font-bold">${w.duration}분 운동</span></p>
                                 </div>
@@ -1468,7 +1253,7 @@ kgb 운동 기록사이트
                                     ${badge.emoji} ${w.category}
                                 </span>
                                 ${isMine ? `
-                                    <button onclick="confirmDeleteWorkout('${w.id}')" title="내 기록 삭제" class="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition">
+                                    <button onclick="confirmDeleteWorkout('${w.id}')" title="내 기록 삭제" class="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer">
                                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                                     </button>
                                 ` : ''}
@@ -1487,7 +1272,7 @@ kgb 운동 기록사이트
 
                             <div class="space-y-3 pt-2 border-t border-slate-800/80">
                                 <div class="flex items-center justify-between">
-                                    <button onclick="toggleCheer('${w.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition ${
+                                    <button onclick="toggleCheer('${w.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
                                         hasCheered
                                             ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/25'
                                             : 'bg-[#1C2541] hover:bg-slate-700 text-gray-300'
@@ -1502,7 +1287,7 @@ kgb 운동 기록사이트
 
                                 <form onsubmit="handleAddComment(event, '${w.id}')" class="flex gap-2">
                                     <input type="text" id="comment-input-${w.id}" placeholder="팀원에게 응원 댓글 남기기..." class="flex-1 px-3 py-2 rounded-xl bg-[#0B132B] border border-slate-700 text-xs text-white focus:outline-none focus:border-[#FF6B00]">
-                                    <button type="submit" class="px-3 py-2 rounded-xl bg-[#1C2541] hover:bg-[#FF6B00] text-xs font-bold text-gray-200 hover:text-white transition shrink-0">등록</button>
+                                    <button type="submit" class="px-3 py-2 rounded-xl bg-[#1C2541] hover:bg-[#FF6B00] text-xs font-bold text-gray-200 hover:text-white transition shrink-0 cursor-pointer">등록</button>
                                 </form>
                             </div>
                         </div>
@@ -1524,12 +1309,15 @@ kgb 운동 기록사이트
             else cheers.push(myId);
 
             w.cheers = cheers;
-            if (appState.useCloud && db) {
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'kgb_workouts', workoutId), { cheers });
-            } else {
-                saveLocalData();
-                renderFeed();
+            if (db && appState.useCloud) {
+                try {
+                    await updateDoc(doc(db, 'kgb_workouts', workoutId), { cheers });
+                } catch (err) {
+                    console.warn('Firestore 응원 업데이트 폴백:', err);
+                }
             }
+            saveLocalData();
+            renderFeed();
         };
 
         window.handleAddComment = async function(e, workoutId) {
@@ -1552,12 +1340,15 @@ kgb 운동 기록사이트
             w.comments = comments;
             input.value = '';
 
-            if (appState.useCloud && db) {
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'kgb_workouts', workoutId), { comments });
-            } else {
-                saveLocalData();
-                renderFeed();
+            if (db && appState.useCloud) {
+                try {
+                    await updateDoc(doc(db, 'kgb_workouts', workoutId), { comments });
+                } catch (err) {
+                    console.warn('Firestore 댓글 업데이트 폴백:', err);
+                }
             }
+            saveLocalData();
+            renderFeed();
             showToast('응원 댓글이 등록되었습니다.', 'success');
         };
 
@@ -1569,15 +1360,14 @@ kgb 운동 기록사이트
             document.querySelectorAll('.wcat-btn').forEach(btn => {
                 const active = btn.dataset.wcat === cat;
                 if (active && cat === '팀운동') {
-                    btn.className = 'wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#F5C518]/20 border-[#F5C518] text-[#F5C518] shadow-inner';
+                    btn.className = 'wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-[#F5C518]/20 border-[#F5C518] text-[#F5C518] shadow-inner';
                 } else if (active) {
-                    btn.className = 'wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#FF6B00]/20 border-[#FF6B00] text-[#FF6B00] shadow-inner';
+                    btn.className = 'wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-[#FF6B00]/20 border-[#FF6B00] text-[#FF6B00] shadow-inner';
                 } else {
-                    btn.className = 'wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#0B132B] border-slate-700 text-gray-400 hover:text-white';
+                    btn.className = 'wcat-btn py-3 px-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-[#0B132B] border-slate-700 text-gray-400 hover:text-white';
                 }
             });
 
-            // '팀운동' 선택 시 출석부 연동 안내 배너 표시
             const notice = document.getElementById('team-workout-notice');
             if (notice) {
                 notice.classList.toggle('hidden', cat !== '팀운동');
@@ -1611,23 +1401,6 @@ kgb 운동 기록사이트
             reader.readAsDataURL(file);
         };
 
-        window.applySampleWorkoutImage = function() {
-            const cat = document.getElementById('workout-category').value || '농구';
-            const dur = document.getElementById('workout-duration').value || '60';
-            const p = appState.currentPlayer || { name: 'KGB', number: 0 };
-            const emojiMap = { '농구': '🏀', '헬스': '🏋️', '러닝': '🏃', '팀운동': '🏆', '기타': '⚡' };
-            const c2 = cat === '팀운동' ? '#D97706' : '#FF6B00';
-            const art = createWorkoutCardArt(
-                `#${p.number} ${p.name} · ${cat} 인증`,
-                cat === '팀운동' ? `정기 팀운동 출석 완료 (${dur}분)` : `${dur}분 개인 훈련 완료!`,
-                '#0F2544',
-                c2,
-                emojiMap[cat] || '🏀'
-            );
-            setPreviewImage(art);
-            showToast('샘플 인증샷이 첨부되었습니다.', 'info');
-        };
-
         function setPreviewImage(dataUrl) {
             appState.uploadedImageDataUrl = dataUrl;
             document.getElementById('photo-placeholder').classList.add('hidden');
@@ -1645,7 +1418,14 @@ kgb 운동 기록사이트
             const detail = document.getElementById('workout-detail').value.trim();
 
             if (!appState.uploadedImageDataUrl) {
-                applySampleWorkoutImage();
+                showToast('인증샷 이미지를 선택해 주세요.', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('workout-submit-btn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '등록 중...';
             }
 
             const newWorkout = {
@@ -1661,11 +1441,22 @@ kgb 운동 기록사이트
                 createdAt: Date.now()
             };
 
-            if (appState.useCloud && db) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'kgb_workouts', newWorkout.id), newWorkout);
-            } else {
+            if (db && appState.useCloud) {
+                try {
+                    await setDoc(doc(db, 'kgb_workouts', newWorkout.id), newWorkout);
+                } catch (err) {
+                    console.warn('Firestore 워크아웃 저장 폴백:', err);
+                }
+            }
+
+            if (!appState.workouts.some(w => w.id === newWorkout.id)) {
                 appState.workouts.unshift(newWorkout);
-                saveLocalData();
+            }
+            saveLocalData();
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5"></i> KGB 팀 피드에 인증 올리기';
             }
 
             document.getElementById('workout-detail').value = '';
@@ -1687,11 +1478,8 @@ kgb 운동 기록사이트
         // =========================================================================
         // 7. 팀 운동 기록 (출석부 매트릭스, 월간 참석률, 최근 1달/3달/6달/1년 MVP)
         // =========================================================================
-
-        // '팀운동' 데이터만 추출하여 날짜별 세션 집합 반환
         function getTeamWorkoutData() {
             const teamLogs = appState.workouts.filter(w => w.category === '팀운동');
-            // 날짜별 그룹화 (내림차순 정렬)
             const dateMap = new Map();
             teamLogs.forEach(log => {
                 if (!log.date) return;
@@ -1711,7 +1499,6 @@ kgb 운동 기록사이트
             return { teamLogs, sessions };
         }
 
-        // 특정 기간(daysAgo 일수 이내) 동안 팀운동 참석률 순위 계산
         function calculatePeriodStats(sessions, days) {
             const cutoffStr = getDateOffset(days);
             const todayStr = getDateOffset(0);
@@ -1747,7 +1534,6 @@ kgb 운동 기록사이트
 
             document.getElementById('total-team-sessions-badge').textContent = `${sessions.length}일`;
 
-            // 1) 최근 1달(30일), 3달(90일), 6달(180일), 1년(365일) 최고 참석률 MVP 카드 4종
             const periods = [
                 { days: 30, label: '최근 1달 출석왕', badge: '30 DAYS' },
                 { days: 90, label: '최근 3달 출석왕', badge: '90 DAYS' },
@@ -1760,15 +1546,14 @@ kgb 운동 기록사이트
                 const stat = calculatePeriodStats(sessions, p.days);
                 const top = stat.ranked[0];
                 const hasData = stat.totalSessions > 0 && top && top.attended > 0;
-                // 동률 1위 확인
                 const coWinners = hasData
                     ? stat.ranked.filter(m => m.rate === top.rate && m.attended === top.attended)
                     : [];
                 const winnerTitle = !hasData
                     ? '기록 없음'
                     : coWinners.length > 1
-                    ? `${coWinners.map(w => w.name).join(', ')} (공동 1위)`
-                    : `#${top.number} ${top.name}`;
+                    ? `${coWinners.map(w => escapeHtml(w.name)).join(', ')} (공동 1위)`
+                    : `#${top.number} ${escapeHtml(top.name)}`;
 
                 const isSelected = appState.selectedPeriodDays === p.days;
 
@@ -1783,7 +1568,9 @@ kgb 운동 기록사이트
                             <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#F5C518]/15 text-[#F5C518] border border-[#F5C518]/30">${p.badge}</span>
                         </div>
                         <div class="flex items-center gap-3">
-                            ${hasData ? `<img src="${top.avatarUrl}" alt="${top.name}" class="w-11 h-11 rounded-full object-cover border-2 border-[#F5C518]">` : `<div class="w-11 h-11 rounded-full bg-[#0B132B] flex items-center justify-center text-gray-600 font-bold">-</div>`}
+                            ${hasData
+                                ? `<img src="${top.avatarUrl}" alt="${escapeHtml(top.name)}" class="w-11 h-11 rounded-full object-cover border-2 border-[#F5C518]">`
+                                : `<div class="w-11 h-11 rounded-full bg-[#0B132B] flex items-center justify-center text-gray-600 font-bold">-</div>`}
                             <div class="min-w-0 flex-1">
                                 <p class="text-base font-black text-white truncate">${winnerTitle}</p>
                                 <p class="text-xs font-bold text-[#FF6B00] mt-0.5">
@@ -1795,11 +1582,10 @@ kgb 운동 기록사이트
                 `;
             }).join('');
 
-            // 2) 선택된 기간 탭 스타일 및 기간별 전체 팀원 참석률 순위표 & 그래프
             document.querySelectorAll('.period-tab-btn').forEach(btn => {
                 const d = parseInt(btn.dataset.days, 10);
                 const active = d === appState.selectedPeriodDays;
-                btn.className = `period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                btn.className = `period-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                     active ? 'bg-[#FF6B00] text-white shadow' : 'text-gray-400 hover:text-white'
                 }`;
             });
@@ -1809,35 +1595,43 @@ kgb 운동 기록사이트
                 `조회 기간: ${activePeriodStat.cutoffStr} ~ ${activePeriodStat.todayStr} (총 ${activePeriodStat.totalSessions}회 팀운동 기준)`;
 
             const periodTbody = document.getElementById('period-ranking-tbody');
-            periodTbody.innerHTML = activePeriodStat.ranked.map((m, idx) => {
-                const rankIcon = idx === 0 && m.attended > 0
-                    ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F5C518] text-gray-950 font-black text-xs">1</span>'
-                    : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0B132B] text-gray-400 font-bold text-xs">${idx + 1}</span>`;
-
-                return `
-                    <tr class="hover:bg-[#0B132B]/50 transition">
-                        <td class="py-3 px-3.5">${rankIcon}</td>
-                        <td class="py-3 px-3.5">
-                            <div class="flex items-center gap-2">
-                                <img src="${m.avatarUrl}" alt="${m.name}" class="w-7 h-7 rounded-full object-cover border border-slate-700">
-                                <span class="text-xs font-black text-[#FF6B00]">#${m.number}</span>
-                                <span class="font-bold text-white">${m.name}</span>
-                            </div>
-                        </td>
-                        <td class="py-3 px-3.5 text-right text-xs font-bold text-gray-300">${m.attended} / ${m.totalSessions}회</td>
-                        <td class="py-3 px-3.5 text-right font-black text-[#F5C518]">${m.rate}%</td>
-                        <td class="py-3 px-3.5">
-                            <div class="w-full h-2.5 bg-[#0B132B] rounded-full overflow-hidden border border-slate-800">
-                                <div class="h-full bg-gradient-to-r from-[#FF6B00] to-[#F5C518] rounded-full transition-all duration-500" style="width: ${m.rate}%"></div>
-                            </div>
-                        </td>
+            if (activePeriodStat.ranked.length === 0) {
+                periodTbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-xs text-gray-400">등록된 팀원이 없습니다.</td>
                     </tr>
                 `;
-            }).join('');
+            } else {
+                periodTbody.innerHTML = activePeriodStat.ranked.map((m, idx) => {
+                    const rankIcon = idx === 0 && m.attended > 0
+                        ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F5C518] text-gray-950 font-black text-xs">1</span>'
+                        : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0B132B] text-gray-400 font-bold text-xs">${idx + 1}</span>`;
+
+                    return `
+                        <tr class="hover:bg-[#0B132B]/50 transition">
+                            <td class="py-3 px-3.5">${rankIcon}</td>
+                            <td class="py-3 px-3.5">
+                                <div class="flex items-center gap-2">
+                                    <img src="${m.avatarUrl}" alt="${escapeHtml(m.name)}" class="w-7 h-7 rounded-full object-cover border border-slate-700">
+                                    <span class="text-xs font-black text-[#FF6B00]">#${m.number}</span>
+                                    <span class="font-bold text-white">${escapeHtml(m.name)}</span>
+                                </div>
+                            </td>
+                            <td class="py-3 px-3.5 text-right text-xs font-bold text-gray-300">${m.attended} / ${m.totalSessions}회</td>
+                            <td class="py-3 px-3.5 text-right font-black text-[#F5C518]">${m.rate}%</td>
+                            <td class="py-3 px-3.5">
+                                <div class="w-full h-2.5 bg-[#0B132B] rounded-full overflow-hidden border border-slate-800">
+                                    <div class="h-full bg-gradient-to-r from-[#FF6B00] to-[#F5C518] rounded-full transition-all duration-500" style="width: ${m.rate}%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
 
             renderPeriodAttendanceChart(activePeriodStat.ranked);
 
-            // 3) 월간 참석률 현황 (월 선택 드롭다운 구성 + 차트 + 카드)
+            // 월간 참석률 현황
             const currentYm = getDateOffset(0).slice(0, 7);
             const monthSet = new Set([currentYm]);
             sessions.forEach(s => monthSet.add(s.date.slice(0, 7)));
@@ -1867,24 +1661,30 @@ kgb 운동 기록사이트
             }).sort((a, b) => b.rate - a.rate || b.attended - a.attended || a.number - b.number);
 
             const monthlyCards = document.getElementById('monthly-member-cards');
-            monthlyCards.innerHTML = monthlyStats.map(m => `
-                <div class="p-3 rounded-xl bg-[#0B132B] border border-slate-800 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                        <img src="${m.avatarUrl}" alt="${m.name}" class="w-8 h-8 rounded-full object-cover border border-slate-700">
-                        <div>
-                            <p class="text-xs font-extrabold text-white"><span class="text-[#FF6B00] mr-1">#${m.number}</span>${m.name}</p>
-                            <p class="text-[11px] text-gray-400">출석 ${m.attended}회 / ${m.monthTotal}회</p>
+            if (monthlyStats.length === 0) {
+                monthlyCards.innerHTML = `
+                    <div class="p-4 rounded-xl bg-[#0B132B] border border-slate-800 text-center text-xs text-gray-400">
+                        집계할 팀원 데이터가 없습니다.
+                    </div>
+                `;
+            } else {
+                monthlyCards.innerHTML = monthlyStats.map(m => `
+                    <div class="p-3 rounded-xl bg-[#0B132B] border border-slate-800 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${m.avatarUrl}" alt="${escapeHtml(m.name)}" class="w-8 h-8 rounded-full object-cover border border-slate-700">
+                            <div>
+                                <p class="text-xs font-extrabold text-white"><span class="text-[#FF6B00] mr-1">#${m.number}</span>${escapeHtml(m.name)}</p>
+                                <p class="text-[11px] text-gray-400">출석 ${m.attended}회 / ${m.monthTotal}회</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-base font-black ${m.rate >= 75 ? 'text-emerald-400' : m.rate >= 50 ? 'text-[#F5C518]' : 'text-gray-400'}">${m.rate}%</span>
                         </div>
                     </div>
-                    <div class="text-right">
-                        <span class="text-base font-black ${m.rate >= 75 ? 'text-emerald-400' : m.rate >= 50 ? 'text-[#F5C518]' : 'text-gray-400'}">${m.rate}%</span>
-                    </div>
-                </div>
-            `).join('');
+                `).join('');
+            }
 
             renderMonthlyAttendanceChart(monthlyStats);
-
-            // 4) 날짜별 전체 팀원 출석부 매트릭스 테이블
             renderAttendanceMatrix(sessions);
             lucide.createIcons();
         }
@@ -1901,7 +1701,7 @@ kgb 운동 기록사이트
                     datasets: [{
                         label: '참석률 (%)',
                         data: rankedMembers.map(m => m.rate),
-                        backgroundColor: ['#F5C518', '#FF6B00', '#3B82F6', '#10B981'],
+                        backgroundColor: ['#F5C518', '#FF6B00', '#3B82F6', '#10B981', '#A855F7'],
                         borderRadius: 10,
                         maxBarThickness: 44
                     }]
@@ -1945,7 +1745,7 @@ kgb 운동 기록사이트
                     datasets: [{
                         label: '월간 참석률 (%)',
                         data: monthlyStats.map(m => m.rate),
-                        backgroundColor: ['#FF6B00', '#F5C518', '#10B981', '#3B82F6'],
+                        backgroundColor: ['#FF6B00', '#F5C518', '#10B981', '#3B82F6', '#A855F7'],
                         borderRadius: 8,
                         barThickness: 24
                     }]
@@ -1985,13 +1785,12 @@ kgb 운동 기록사이트
 
             countBadge.textContent = `총 ${sessions.length}회 팀운동`;
 
-            // 헤더: 팀운동 날짜 | 채치수 | 송태섭 | 강백호 ... | 당일 출석 인원
             thead.innerHTML = `
                 <tr class="bg-[#0B132B]/90 text-gray-300 text-xs border-b border-slate-800">
                     <th class="py-3.5 px-4 font-extrabold whitespace-nowrap">팀운동 날짜</th>
                     ${appState.members.map(m => `
                         <th class="py-3.5 px-4 font-extrabold text-center whitespace-nowrap">
-                            <span class="text-[#FF6B00] mr-1">#${m.number}</span>${m.name}
+                            <span class="text-[#FF6B00] mr-1">#${m.number}</span>${escapeHtml(m.name)}
                         </th>
                     `).join('')}
                     <th class="py-3.5 px-4 font-extrabold text-right whitespace-nowrap">출석 인원</th>
@@ -2027,7 +1826,7 @@ kgb 운동 기록사이트
                     <tr class="hover:bg-[#0B132B]/50 transition">
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="font-bold text-white">${s.date}</span>
-                            <span class="block text-[11px] text-gray-500 truncate max-w-[200px]">${escapeHtml(s.notes[0] || '정기 팀운동')}</span>
+                            <span class="block text-[11px] text-gray-500 truncate max-w-[200px]">${escapeHtml(s.notes[0] || '팀운동')}</span>
                         </td>
                         ${cells}
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
@@ -2039,7 +1838,7 @@ kgb 운동 기록사이트
         }
 
         // =========================================================================
-        // 8. 모달, 삭제, 초기화, 유틸리티
+        // 8. 모달, 삭제, 전체 초기화, 유틸리티
         // =========================================================================
         let confirmCallback = null;
 
@@ -2061,41 +1860,47 @@ kgb 운동 기록사이트
 
         window.confirmDeleteWorkout = function(workoutId) {
             openConfirmModal('운동 기록 삭제', '이 운동 인증 게시물을 삭제하시겠습니까? 팀운동 기록인 경우 출석부에서도 제외됩니다.', async () => {
-                if (appState.useCloud && db) {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'kgb_workouts', workoutId));
-                } else {
-                    appState.workouts = appState.workouts.filter(w => w.id !== workoutId);
-                    saveLocalData();
-                    renderAllViews();
+                if (db && appState.useCloud) {
+                    try {
+                        await deleteDoc(doc(db, 'kgb_workouts', workoutId));
+                    } catch (err) {
+                        console.warn('Firestore 삭제 폴백:', err);
+                    }
                 }
+                appState.workouts = appState.workouts.filter(w => w.id !== workoutId);
+                saveLocalData();
+                renderAllViews();
                 showToast('운동 기록이 삭제되었습니다.', 'info');
             });
         };
 
-        window.confirmResetDemoData = function() {
+        window.confirmClearAllData = function() {
             openConfirmModal(
-                '초기 로스터 및 샘플 초기화',
-                '채치수(#4), 송태섭(#7), 강백호(#10) 로스터와 최근 1년 팀운동 출석 샘플 데이터로 초기화하시겠습니까?',
+                '전체 데이터 초기화',
+                '등록된 팀원 로스터와 모든 운동 인증·출석 기록을 삭제하고 빈 상태로 초기화하시겠습니까?',
                 async () => {
-                    const freshMembers = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
-                    const freshWorkouts = buildDefaultWorkouts();
-
-                    if (appState.useCloud && db) {
-                        const membersCol = collection(db, 'artifacts', appId, 'public', 'data', 'kgb_members');
-                        const workoutsCol = collection(db, 'artifacts', appId, 'public', 'data', 'kgb_workouts');
-                        const oldM = await getDocs(membersCol);
-                        for (const d of oldM.docs) await deleteDoc(d.ref);
-                        const oldW = await getDocs(workoutsCol);
-                        for (const d of oldW.docs) await deleteDoc(d.ref);
-                        for (const m of freshMembers) await setDoc(doc(membersCol, m.id), m);
-                        for (const w of freshWorkouts) await setDoc(doc(workoutsCol, w.id), w);
-                    } else {
-                        appState.members = freshMembers;
-                        appState.workouts = freshWorkouts;
-                        saveLocalData();
-                        renderAllViews();
+                    if (db && appState.useCloud) {
+                        try {
+                            const oldM = await getDocs(collection(db, 'kgb_members'));
+                            for (const d of oldM.docs) await deleteDoc(d.ref);
+                            const oldW = await getDocs(collection(db, 'kgb_workouts'));
+                            for (const d of oldW.docs) await deleteDoc(d.ref);
+                        } catch (err) {
+                            console.warn('Firestore 초기화 폴백:', err);
+                        }
                     }
-                    showToast('초기 샘플 데이터로 복원되었습니다.', 'success');
+                    appState.members = [];
+                    appState.workouts = [];
+                    saveLocalData();
+
+                    appState.currentPlayer = null;
+                    showToast('모든 데이터가 초기화되었습니다. 로스터 합류 화면으로 이동합니다.', 'info');
+                    if (appState.currentGoogleUser) {
+                        showOnboardingScreen(appState.currentGoogleUser);
+                    } else {
+                        document.getElementById('main-app').classList.add('hidden');
+                        document.getElementById('login-screen').classList.remove('hidden');
+                    }
                 }
             );
         };
@@ -2129,7 +1934,7 @@ kgb 운동 기록사이트
                 el.style.opacity = '0';
                 el.style.transition = 'opacity 0.3s';
                 setTimeout(() => el.remove(), 300);
-            }, 2800);
+            }, 3000);
         }
 
         function escapeHtml(str) {
