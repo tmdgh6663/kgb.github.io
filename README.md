@@ -670,4 +670,510 @@
 
     function compressImageFile(file, maxWidth = 800, quality = 0.68) {
       return new Promise((resolve, reject) => {
-        const
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.clearSelectedPhoto = function () {
+      state.selectedPhotoDataUrl = "";
+      document.getElementById("wo-photo-input").value = "";
+      document.getElementById("wo-photo-preview").src = "";
+      document.getElementById("wo-photo-preview").classList.add("hidden");
+      document.getElementById("wo-photo-placeholder").classList.remove("hidden");
+      document.getElementById("wo-photo-change-hint").classList.add("hidden");
+      document.getElementById("btn-clear-photo").classList.add("hidden");
+    };
+
+    window.handlePhotoChange = async function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await withTimeout(compressImageFile(file), 3000, "");
+        if (!dataUrl) return;
+        state.selectedPhotoDataUrl = dataUrl;
+        const preview = document.getElementById("wo-photo-preview");
+        preview.src = dataUrl;
+        preview.classList.remove("hidden");
+        document.getElementById("wo-photo-placeholder").classList.add("hidden");
+        document.getElementById("wo-photo-change-hint").classList.remove("hidden");
+        document.getElementById("btn-clear-photo").classList.remove("hidden");
+      } catch (e) {
+        console.warn("이미지 처리 경고:", e);
+      }
+    };
+
+    window.goToCreatedPost = function () {
+      if (state.autoRedirectTimer) {
+        clearTimeout(state.autoRedirectTimer);
+        state.autoRedirectTimer = null;
+      }
+      document.getElementById("success-modal").classList.add("hidden");
+      switchTab("feed");
+      renderFeed();
+      if (state.lastCreatedPostId) {
+        setTimeout(() => {
+          const card = document.getElementById(`post-${state.lastCreatedPostId}`);
+          if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            card.classList.add("highlight-post");
+          }
+        }, 120);
+      }
+    };
+
+    window.handleWorkoutSubmit = async function (event) {
+      event.preventDefault();
+      if (!state.currentMember) return;
+
+      const btn = document.getElementById("btn-workout-submit");
+      btn.disabled = true;
+      btn.textContent = "등록 중...";
+
+      const dateVal = document.getElementById("wo-date").value || getTodayISO();
+      const durationVal = Number(document.getElementById("wo-duration").value) || 60;
+      const noteVal = document.getElementById("wo-note").value.trim();
+
+      const newPost = {
+        uid: state.currentMember.uid || state.currentMember.id,
+        memberName: state.currentMember.name,
+        memberNumber: state.currentMember.number,
+        memberPosition: state.currentMember.position,
+        date: dateVal,
+        duration: durationVal,
+        type: state.selectedType,
+        note: noteVal,
+        photoUrl: state.selectedPhotoDataUrl || "",
+        cheers: [],
+        comments: [],
+        createdAt: Date.now()
+      };
+
+      const fallbackId = `local-${Date.now()}`;
+      let createdId = fallbackId;
+
+      try {
+        const docRef = await withTimeout(addDoc(collection(db, "kgb_workouts"), newPost), 2500, null);
+        if (docRef?.id) {
+          createdId = docRef.id;
+        }
+      } catch (err) {
+        console.warn("Firestore 저장 지연/오류, 로컬 피드 우선 반영:", err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "등록하기";
+      }
+
+      state.lastCreatedPostId = createdId;
+      if (!state.workouts.some((w) => w.id === createdId)) {
+        state.workouts = [{ id: createdId, ...newPost }, ...state.workouts];
+      }
+
+      document.getElementById("wo-note").value = "";
+      clearSelectedPhoto();
+
+      document.getElementById("success-modal-summary").textContent =
+        `${dateVal} · ${newPost.type} (${durationVal}분) 기록이 등록되었습니다.`;
+      document.getElementById("success-modal").classList.remove("hidden");
+      renderAll();
+
+      state.autoRedirectTimer = setTimeout(() => {
+        goToCreatedPost();
+      }, 1800);
+    };
+
+    window.toggleCheer = async function (postId) {
+      const uid = state.currentMember?.uid || state.currentMember?.id;
+      if (!uid) return;
+      const post = state.workouts.find((p) => p.id === postId);
+      if (!post) return;
+      const cheers = Array.isArray(post.cheers) ? post.cheers : [];
+      const nextCheers = cheers.includes(uid) ? cheers.filter((id) => id !== uid) : [...cheers, uid];
+      post.cheers = nextCheers;
+      renderFeed();
+      try {
+        await updateDoc(doc(db, "kgb_workouts", postId), { cheers: nextCheers });
+      } catch {}
+    };
+
+    window.addComment = async function (event, postId) {
+      event.preventDefault();
+      if (!state.currentMember) return;
+      const input = document.getElementById(`comment-input-${postId}`);
+      const text = input?.value.trim();
+      if (!text) return;
+
+      const commentObj = {
+        author: `${state.currentMember.name}(#${state.currentMember.number})`,
+        text,
+        createdAt: Date.now()
+      };
+
+      const post = state.workouts.find((p) => p.id === postId);
+      if (post) {
+        post.comments = [...(post.comments || []), commentObj];
+      }
+      input.value = "";
+      renderFeed();
+
+      try {
+        await updateDoc(doc(db, "kgb_workouts", postId), {
+          comments: arrayUnion(commentObj)
+        });
+      } catch {}
+    };
+
+    window.deletePost = async function (postId) {
+      if (!confirm("이 운동 기록을 삭제할까요?")) return;
+      state.workouts = state.workouts.filter((p) => p.id !== postId);
+      renderAll();
+      try {
+        await deleteDoc(doc(db, "kgb_workouts", postId));
+      } catch {}
+    };
+
+    window.openPhotoModal = function (url) {
+      document.getElementById("photo-modal-img").src = url;
+      document.getElementById("photo-modal").classList.remove("hidden");
+    };
+
+    window.closePhotoModal = function () {
+      document.getElementById("photo-modal").classList.add("hidden");
+    };
+
+    function renderMemberFilter() {
+      const select = document.getElementById("filter-member");
+      if (!select) return;
+      const currentVal = select.value;
+      select.innerHTML = `<option value="ALL">전체 팀원</option>` + state.members
+        .map((m) => `<option value="${m.uid || m.id}">#${m.number} ${m.name}</option>`)
+        .join("");
+      select.value = state.members.some((m) => (m.uid || m.id) === currentVal) ? currentVal : "ALL";
+    }
+
+    window.renderFeed = function () {
+      renderMemberFilter();
+      const typeFilter = document.getElementById("filter-type").value;
+      const memberFilter = document.getElementById("filter-member").value;
+      const myUid = state.currentMember?.uid || state.currentMember?.id;
+
+      const filtered = state.workouts.filter((w) => {
+        const matchType = typeFilter === "ALL" || w.type === typeFilter;
+        const matchMember = memberFilter === "ALL" || w.uid === memberFilter;
+        return matchType && matchMember;
+      });
+
+      const container = document.getElementById("feed-list");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">
+            등록된 운동 인증 기록이 없습니다. '운동 인증하기' 탭에서 첫 기록을 남겨보세요!
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((post) => {
+        const cheersCount = (post.cheers || []).length;
+        const cheeredByMe = (post.cheers || []).includes(myUid);
+        const canDelete = post.uid === myUid;
+        const commentsHtml = (post.comments || [])
+          .map((c) => `<div class="text-xs text-slate-300"><span class="font-bold text-orange-300">${c.author}</span> ${c.text}</div>`)
+          .join("");
+
+        return `
+          <article id="post-${post.id}" class="glass-card rounded-2xl p-4 space-y-3 border border-white/10">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-black">#${post.memberNumber}</span>
+                <span class="font-bold text-sm text-white">${post.memberName}</span>
+                <span class="text-xs text-slate-400">· ${post.date}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-xs font-bold text-amber-300">${post.type} · ${post.duration}분</span>
+                ${canDelete ? `<button type="button" onclick="deletePost('${post.id}')" class="text-slate-500 hover:text-rose-400 text-xs">삭제</button>` : ""}
+              </div>
+            </div>
+
+            <p class="text-sm text-slate-200 whitespace-pre-line">${post.note}</p>
+
+            ${post.photoUrl ? `
+              <img src="${post.photoUrl}" alt="운동 인증샷" onclick="openPhotoModal('${post.photoUrl}')"
+                class="w-full h-56 object-cover rounded-xl cursor-zoom-in border border-white/10" />
+            ` : ""}
+
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+              <button type="button" onclick="toggleCheer('${post.id}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${cheeredByMe ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}">
+                🔥 화이팅 (${cheersCount})
+              </button>
+              <span class="text-xs text-slate-400">댓글 ${(post.comments || []).length}개</span>
+            </div>
+
+            <div class="space-y-1.5 bg-slate-900/60 rounded-xl p-3">
+              ${commentsHtml || `<div class="text-xs text-slate-500">첫 댓글을 남겨보세요.</div>`}
+              <form onsubmit="addComment(event, '${post.id}')" class="flex gap-2 pt-1">
+                <input id="comment-input-${post.id}" type="text" placeholder="응원 댓글 입력..."
+                  class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950/70 border border-white/10 text-xs text-white focus:outline-none focus:border-orange-500" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-orange-300">등록</button>
+              </form>
+            </div>
+          </article>`;
+      }).join("");
+    };
+
+    function getTeamSessionsInRange(monthsBack) {
+      const cutoff = new Date();
+      cutoff.setMonth(cutoff.getMonth() - monthsBack);
+      const cutoffISO = cutoff.toISOString().slice(0, 10);
+
+      const teamWorkouts = state.workouts.filter((w) => w.type === "팀운동" && w.date >= cutoffISO);
+      const sessionDates = Array.from(new Set(teamWorkouts.map((w) => w.date))).sort();
+
+      const stats = state.members.map((m) => {
+        const uid = m.uid || m.id;
+        const attendedDates = new Set(teamWorkouts.filter((w) => w.uid === uid).map((w) => w.date));
+        const count = attendedDates.size;
+        const rate = sessionDates.length > 0 ? Math.round((count / sessionDates.length) * 100) : 0;
+        return {
+          uid,
+          name: m.name,
+          number: m.number,
+          count,
+          totalSessions: sessionDates.length,
+          rate
+        };
+      }).sort((a, b) => b.rate - a.rate || b.count - a.count || a.number - b.number);
+
+      return { sessionDates, stats };
+    }
+
+    window.setPeriod = function (period) {
+      state.activePeriod = period;
+      renderRecords();
+    };
+
+    window.renderRecords = function () {
+      const periods = [
+        { key: "1M", label: "최근 1달", months: 1 },
+        { key: "3M", label: "최근 3달", months: 3 },
+        { key: "6M", label: "최근 6달", months: 6 },
+        { key: "1Y", label: "최근 1년", months: 12 }
+      ];
+
+      document.getElementById("mvp-cards").innerHTML = periods.map((p) => {
+        const { sessionDates, stats } = getTeamSessionsInRange(p.months);
+        const top = stats[0];
+        const mvpText = sessionDates.length === 0 || !top
+          ? "기록 없음"
+          : `#${top.number} ${top.name} (${top.rate}%)`;
+        const subText = sessionDates.length === 0
+          ? "팀운동 소집 기록 대기 중"
+          : `팀운동 ${sessionDates.length}회 중 ${top.count}회 출석`;
+
+        return `
+          <div class="glass-card rounded-2xl p-4 border border-white/10">
+            <div class="text-xs font-bold text-orange-400">${p.label} 출석왕 MVP</div>
+            <div class="text-base font-black text-white mt-1 truncate">${mvpText}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${subText}</div>
+          </div>`;
+      }).join("");
+
+      document.querySelectorAll(".period-btn").forEach((btn) => {
+        const active = btn.dataset.period === state.activePeriod;
+        btn.classList.toggle("bg-orange-500", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("text-slate-400", !active);
+      });
+
+      const currentP = periods.find((p) => p.key === state.activePeriod) || periods[0];
+      const { sessionDates, stats } = getTeamSessionsInRange(currentP.months);
+
+      document.getElementById("period-ranking-body").innerHTML = stats.length === 0
+        ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">등록된 팀원이 없습니다.</td></tr>`
+        : stats.map((s, idx) => `
+          <tr>
+            <td class="py-2.5 pr-2 font-black ${idx === 0 ? "text-amber-400" : "text-slate-400"}">${idx + 1}위</td>
+            <td class="py-2.5 px-2 font-semibold text-white">#${s.number} ${s.name}</td>
+            <td class="py-2.5 px-2 text-slate-300">${s.count} / ${s.totalSessions}회</td>
+            <td class="py-2.5 pl-2 text-right font-bold text-orange-400">${s.rate}%</td>
+          </tr>`).join("");
+
+      if (periodChartInstance) periodChartInstance.destroy();
+      const pCtx = document.getElementById("periodAttendanceChart").getContext("2d");
+      periodChartInstance = new Chart(pCtx, {
+        type: "bar",
+        data: {
+          labels: stats.map((s) => `#${s.number} ${s.name}`),
+          datasets: [{
+            label: `${currentP.label} 참석률 (%)`,
+            data: stats.map((s) => s.rate),
+            backgroundColor: "#ff6b00",
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" } },
+            x: { ticks: { color: "#cbd5e1" }, grid: { display: false } }
+          },
+          plugins: { legend: { labels: { color: "#e2e8f0" } } }
+        }
+      });
+
+      renderMonthSelector();
+      renderMonthlyAttendance();
+      renderDailyMatrix();
+    };
+
+    function renderMonthSelector() {
+      const teamDates = state.workouts.filter((w) => w.type === "팀운동").map((w) => w.date.slice(0, 7));
+      const months = Array.from(new Set([...teamDates, getTodayISO().slice(0, 7)])).sort().reverse();
+      const sel = document.getElementById("month-selector");
+      const prev = sel.value;
+      sel.innerHTML = months.map((m) => `<option value="${m}">${m}</option>`).join("");
+      sel.value = months.includes(prev) ? prev : months[0];
+    }
+
+    window.renderMonthlyAttendance = function () {
+      const month = document.getElementById("month-selector").value || getTodayISO().slice(0, 7);
+      const monthTeamWorkouts = state.workouts.filter((w) => w.type === "팀운동" && w.date.startsWith(month));
+      const dates = Array.from(new Set(monthTeamWorkouts.map((w) => w.date)));
+
+      document.getElementById("monthly-session-info").textContent = `${month} 팀운동 소집 ${dates.length}회 기준`;
+
+      const rates = state.members.map((m) => {
+        const uid = m.uid || m.id;
+        const attended = new Set(monthTeamWorkouts.filter((w) => w.uid === uid).map((w) => w.date)).size;
+        return dates.length > 0 ? Math.round((attended / dates.length) * 100) : 0;
+      });
+
+      if (monthlyChartInstance) monthlyChartInstance.destroy();
+      const mCtx = document.getElementById("monthlyAttendanceChart").getContext("2d");
+      monthlyChartInstance = new Chart(mCtx, {
+        type: "bar",
+        data: {
+          labels: state.members.map((m) => `#${m.number} ${m.name}`),
+          datasets: [{
+            label: `${month} 참석률 (%)`,
+            data: rates,
+            backgroundColor: "#f5c518",
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" } },
+            x: { ticks: { color: "#cbd5e1" }, grid: { display: false } }
+          },
+          plugins: { legend: { labels: { color: "#e2e8f0" } } }
+        }
+      });
+    };
+
+    function renderDailyMatrix() {
+      const container = document.getElementById("daily-matrix-container");
+      const teamWorkouts = state.workouts.filter((w) => w.type === "팀운동");
+      const dates = Array.from(new Set(teamWorkouts.map((w) => w.date))).sort().reverse();
+
+      if (dates.length === 0 || state.members.length === 0) {
+        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">아직 '팀운동'으로 등록된 출석 기록이 없습니다.</div>`;
+        return;
+      }
+
+      const headerCells = state.members
+        .map((m) => `<th class="py-2 px-3 text-center whitespace-nowrap">#${m.number} ${m.name}</th>`)
+        .join("");
+
+      const rowsHtml = dates.map((d) => {
+        const dayWorkouts = teamWorkouts.filter((w) => w.date === d);
+        const cells = state.members.map((m) => {
+          const uid = m.uid || m.id;
+          const attended = dayWorkouts.some((w) => w.uid === uid);
+          return `<td class="py-2.5 px-3 text-center font-black ${attended ? "text-emerald-400" : "text-slate-600"}">${attended ? "O" : "-"}</td>`;
+        }).join("");
+        return `<tr><td class="py-2.5 pr-4 font-bold text-slate-200 whitespace-nowrap">${d}</td>${cells}</tr>`;
+      }).join("");
+
+      container.innerHTML = `
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-white/10 text-slate-400">
+              <th class="py-2 pr-4 text-left">날짜</th>
+              ${headerCells}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/5">${rowsHtml}</tbody>
+        </table>`;
+    }
+
+    function renderAll() {
+      renderFeed();
+      if (state.activeTab === "records") {
+        renderRecords();
+      }
+    }
+
+    function subscribeFirestore() {
+      onSnapshot(collection(db, "kgb_members"), (snap) => {
+        state.members = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
+        renderAll();
+      }, (err) => console.warn("멤버 구독 경고:", err));
+
+      onSnapshot(collection(db, "kgb_workouts"), (snap) => {
+        state.workouts = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderAll();
+      }, (err) => console.warn("운동 기록 구독 경고:", err));
+    }
+
+    function initApp() {
+      mountEmblems();
+      document.getElementById("wo-date").value = getTodayISO();
+      selectWorkoutType("농구");
+      showCheckingAuth();
+      subscribeFirestore();
+
+      const bootTimer = setTimeout(() => {
+        if (!state.currentMember && !state.firebaseUser) {
+          showLoginBox("");
+        }
+      }, 1200);
+
+      withTimeout(getRedirectResult(auth), 1200, null).catch(() => {});
+
+      onAuthStateChanged(auth, async (user) => {
+        clearTimeout(bootTimer);
+        await resolveUserAfterAuth(user);
+      });
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
