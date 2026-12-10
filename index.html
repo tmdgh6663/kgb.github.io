@@ -20,6 +20,17 @@ body{margin:0;background:#050c1f;color:#fff;font:14px/1.5 "Pretendard",-apple-sy
 /* 피드 검색 영역은 상단 헤더 아래에 고정 */
 .feed-filter-sticky{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:25;margin:0 -16px 12px;padding:2px 16px 10px;background:rgba(10,23,54,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 10px 22px rgba(0,0,0,.16)}
 .feed-filter-sticky .pills{padding-top:10px;padding-bottom:10px}
+ .filter-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin:0 0 8px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.055);color:#dce5ff;font:inherit;font-weight:800;text-align:left;cursor:pointer}
+ .filter-toggle .ft-left{display:flex;align-items:center;gap:9px}
+ .filter-toggle .ft-sub{font-size:11px;color:#91a0c1;font-weight:600;margin-left:2px}
+ .filter-toggle .ft-chevron{width:18px;height:18px;transition:transform .2s;flex:none}
+ .feed-filter-sticky.is-collapsed .filter-toggle .ft-chevron{transform:rotate(0deg)}
+ .feed-filter-sticky:not(.is-collapsed) .filter-toggle .ft-chevron{transform:rotate(180deg)}
+ .filter-details{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .22s ease,opacity .18s ease}
+ .filter-details-inner{min-height:0;overflow:hidden}
+ .feed-filter-sticky.is-collapsed .filter-details{grid-template-rows:0fr;opacity:0;pointer-events:none}
+ @media(prefers-reduced-motion:reduce){.filter-details,.filter-toggle .ft-chevron{transition:none}}
+
 .feed-filter-sticky .frow{margin-top:7px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
 h2{margin:0;font-size:20px;font-weight:900}h3{margin:0 0 10px;font-size:15px;font-weight:800}
@@ -175,13 +186,21 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
       <div><b><span id="pf-name"></span> 님</b><span id="u-adm" class="adm-tag hidden">운영진</span><div class="mu" id="pf-meta"></div></div>
     </div>
     <div class="pg">
-      <div class="feed-filter-sticky" aria-label="팀 피드 검색 및 필터">
+      <div class="feed-filter-sticky is-collapsed" aria-label="팀 피드 검색 및 필터">
         <div class="pills" id="f-pills">
           <button class="pill on" data-act="ftype" data-v="ALL">전체</button><button class="pill" data-act="ftype" data-v="농구">농구</button><button class="pill" data-act="ftype" data-v="헬스">헬스</button><button class="pill" data-act="ftype" data-v="러닝">러닝</button><button class="pill" data-act="ftype" data-v="기타">기타</button>
         </div>
-        <div class="sbox"><span>🔍</span><input id="f-q" class="inp" type="search" placeholder="키워드 검색 (내용·댓글·이름·종류)" autocomplete="off"></div>
-        <div class="frow"><input id="f-from" type="date" class="inp sm" aria-label="시작일"><small>~</small><input id="f-to" type="date" class="inp sm" aria-label="종료일"></div>
-        <div class="frow" style="margin-bottom:2px;justify-content:space-between"><div class="row" style="gap:6px"><button class="chp" data-act="frange" data-v="1">오늘</button><button class="chp" data-act="frange" data-v="7">7일</button><button class="chp" data-act="frange" data-v="30">30일</button><button class="chp rs" data-act="freset">초기화</button></div><small id="f-count"></small></div>
+        <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-details">
+          <span class="ft-left"><span aria-hidden="true">⌕</span><span>검색 및 필터 <span class="ft-sub">올해 기록</span></span></span>
+          <svg class="ft-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="filter-details" id="filter-details">
+          <div class="filter-details-inner">
+            <div class="sbox"><span>🔍</span><input id="f-q" class="inp" type="search" placeholder="키워드 검색 (내용·댓글·이름·종류)" autocomplete="off"></div>
+            <div class="frow"><input id="f-from" type="date" class="inp sm" aria-label="시작일"><small>~</small><input id="f-to" type="date" class="inp sm" aria-label="종료일"></div>
+            <div class="frow" style="margin-bottom:2px;justify-content:space-between"><div class="row" style="gap:6px"><button class="chp" data-act="frange" data-v="1">오늘</button><button class="chp" data-act="frange" data-v="7">7일</button><button class="chp" data-act="frange" data-v="30">30일</button><button class="chp rs" data-act="freset">올해</button></div><small id="f-count"></small></div>
+          </div>
+        </div>
       </div>
       <div id="feed"></div>
     </div>
@@ -303,7 +322,7 @@ const PERIODS = [["1M","1M",1],["3M","3M",3],["6M","6M",6],["1Y","1Y",12]];
 const POSITIONS = ["PG","SG","SF","PF","C"];
 const state = {
   user:null, me:null, members:[], workouts:[], teamSessions:[], unsubs:[],
-  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:"", to:"", openCm:new Set(), lastId:null, timer:null
+  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), lastId:null, timer:null
 };
 const charts = {};
 
@@ -314,6 +333,8 @@ const uidOf = m => m ? (m.uid || m.id) : "";
 const safePhoto = u => typeof u === "string" && u.startsWith("data:image/") ? u : "";
 const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const today = () => ymd(new Date());
+const yearStart = () => `${new Date().getFullYear()}-01-01`;
+const yearEnd = () => `${new Date().getFullYear()}-12-31`;
 const cutoff = m => { const d = new Date(); d.setMonth(d.getMonth() - m); return ymd(d); };
 const withTimeout = (p, ms, fb) => Promise.race([p, new Promise(r => setTimeout(() => r(fb), ms))]);
 const av = n => `<span class="av">${esc(n)}</span>`;
@@ -497,7 +518,7 @@ async function submitWorkout(e) {
   } finally { b.disabled = false; b.textContent = "등록하기"; }
 }
 function goPost() {
-  clearTimeout(state.timer); $("ok").classList.add("hidden"); state.fType = "ALL"; state.q = state.from = state.to = ""; syncFilterInputs(); switchTab("feed");
+  clearTimeout(state.timer); $("ok").classList.add("hidden"); state.fType = "ALL"; state.q = ""; state.from = yearStart(); state.to = yearEnd(); syncFilterInputs(); switchTab("feed");
   setTimeout(() => { const el = $("post-" + state.lastId); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("hl"); } }, 150);
 }
 
@@ -753,7 +774,7 @@ const acts = {
   tab: d => switchTab(d.v), period: d => { state.period = d.v; renderRecords(); },
   ftype: d => { state.fType = d.v; renderFeed(); },
   frange: d => { const f = new Date(); f.setDate(f.getDate() - (Number(d.v) - 1)); state.from = ymd(f); state.to = today(); syncFilterInputs(); renderFeed(); },
-  freset: () => { state.q = state.from = state.to = ""; state.fType = "ALL"; syncFilterInputs(); renderFeed(); },
+  freset: () => { state.q = ""; state.from = yearStart(); state.to = yearEnd(); state.fType = "ALL"; syncFilterInputs(); renderFeed(); },
   dur: d => { $("wo-duration").value = d.v; }, type: d => selType(d.v),
   clearPhoto, goPost, closePhoto: () => $("pm").classList.add("hidden"),
   cheer: d => cheer(d.id), del: d => delPost(d.id), delCm: d => delComment(d.id, Number(d.idx)),
@@ -771,11 +792,12 @@ $("wo-photo").addEventListener("change", pickPhoto);
 $("f-q").addEventListener("input", e => { state.q = e.target.value; renderFeed(); });
 $("f-from").addEventListener("change", e => { state.from = e.target.value; renderFeed(); });
 $("f-to").addEventListener("change", e => { state.to = e.target.value; renderFeed(); });
+$("filter-toggle").addEventListener("click", () => { const panel = document.querySelector(".feed-filter-sticky"); const expanded = !panel.classList.toggle("is-collapsed"); $("filter-toggle").setAttribute("aria-expanded", String(expanded)); });
 $("mo-sel").addEventListener("change", renderMonthly);
 
 /* ---------- 시작 ---------- */
 $("wo-type").innerHTML = TYPES.map(([t, e]) => `<button type="button" class="tp" data-act="type" data-v="${t}">${e} ${t}</button>`).join("");
-$("wo-date").value = today(); selType("농구");
+$("wo-date").value = today(); syncFilterInputs(); selType("농구");
 if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|; wv\)/i.test(navigator.userAgent)) $("inapp").classList.remove("hidden");
 gate("check");
 let ready = false;
