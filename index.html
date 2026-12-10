@@ -30,8 +30,9 @@ small,.mu{color:#8e9bbd;font-size:12px}
 .btn.alt{background:#fff;color:#10203f;box-shadow:none}.btn.ghost{background:rgba(255,255,255,.1);color:#d5dcf2;box-shadow:none}
 .btn.navy{background:var(--navy);color:#fff}.btn.red{background:#e11d48}
 .lnk{border:0;background:none;color:#8e9bbd;cursor:pointer;font:inherit;font-size:12px;padding:2px 4px}
-.inp{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:inherit}
+.inp{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:inherit}
 .inp.sm{padding:8px 10px;font-size:13px}
+input[type="date"].inp{-webkit-appearance:none;appearance:none;min-height:42px;padding:9px 10px}
 select.inp option{color:#0f1b3d}
 label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
 .wc{background:#fff;color:var(--ink);border-radius:18px;padding:15px;margin-bottom:12px}
@@ -46,7 +47,13 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
 .adm-tag{background:rgba(255,196,0,.2);color:var(--y);border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:6px}
 .pills{display:flex;gap:8px;overflow-x:auto;padding:14px 0 12px}
 .pill{flex:none;border:0;border-radius:99px;padding:9px 18px;background:var(--navy2);color:#c7d0ea;font:inherit;font-weight:800;cursor:pointer}
+#f-pills>:first-child,#p-btn>:first-child{margin-left:auto}#f-pills>:last-child,#p-btn>:last-child{margin-right:auto}
 .pill.on{background:linear-gradient(135deg,#ffc400,#ff9d00);color:#10203f}
+.sbox{position:relative}.sbox>span{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
+.sbox .inp{padding-left:38px}
+.frow{display:flex;gap:8px;align-items:center;margin-top:8px}.frow .inp{flex:1}
+.chp{border:1px solid rgba(255,255,255,.18);background:none;color:#c7d0ea;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.chp.rs{border-color:rgba(255,138,0,.6);color:#ffb27a}
 .pc-top{display:flex;align-items:center;gap:10px}
 .pc-who{flex:1;min-width:0}.pc-who b{display:block;font-size:15px}
 .tag{background:var(--navy);color:#fff;border-radius:8px;padding:3px 11px;font-size:12px;font-weight:800}
@@ -86,7 +93,8 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
 .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:40;display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#0b1633;border-top:1px solid rgba(255,255,255,.08)}
 .tb2{flex:1;border:0;background:none;color:#8794b8;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
 .tb2 i{font-style:normal;font-size:21px}.tb2.on{color:var(--o);font-weight:800}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two>div{min-width:0}
 .tps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tp,.dp{border:1px solid var(--line);background:#f3f5fb;color:#46526f;border-radius:12px;padding:10px 4px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
 .tp.on,.dp.on{background:var(--o);border-color:var(--o);color:#fff}
@@ -155,7 +163,10 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
       <div class="pills" id="f-pills">
         <button class="pill on" data-act="ftype" data-v="ALL">전체</button><button class="pill" data-act="ftype" data-v="농구">농구</button><button class="pill" data-act="ftype" data-v="헬스">헬스</button><button class="pill" data-act="ftype" data-v="러닝">러닝</button><button class="pill" data-act="ftype" data-v="기타">기타</button>
       </div>
-      <select id="f-member" class="inp sm" style="margin-bottom:12px"></select>
+      <div class="sbox"><span>🔍</span><input id="f-q" class="inp" type="search" placeholder="키워드 검색 (내용·댓글·이름·종류)" autocomplete="off"></div>
+      <div class="frow"><input id="f-from" type="date" class="inp sm" aria-label="시작일"><small>~</small><input id="f-to" type="date" class="inp sm" aria-label="종료일"></div>
+      <div class="frow"><select id="f-member" class="inp sm"></select></div>
+      <div class="frow" style="margin-bottom:12px;justify-content:space-between"><div class="row" style="gap:6px"><button class="chp" data-act="frange" data-v="1">오늘</button><button class="chp" data-act="frange" data-v="7">7일</button><button class="chp" data-act="frange" data-v="30">30일</button><button class="chp rs" data-act="freset">초기화</button></div><small id="f-count"></small></div>
       <div id="feed"></div>
     </div>
   </section>
@@ -266,8 +277,8 @@ const auth = getAuth(fbApp), db = getFirestore(fbApp);
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: "select_account" });
 
-/* ★ 기본 운영진(슈퍼 관리자) 이메일 목록 */
-const ADMIN_EMAILS = ["tmdgh6663@gmail.com" , "chan950510@gmail.com"].map(e => e.toLowerCase());
+/* ★ 슈퍼 관리자 이메일 (다른 운영진은 이 계정의 정보·권한을 바꿀 수 없어요) */
+const SUPER_ADMIN_EMAIL = "tmdghcjswowl6663@gmail.com".toLowerCase();
 
 const TYPES = [["농구","🏀"],["헬스","🏋️"],["러닝","🏃"],["기타","⚡"]];
 const ALL_CHART_TYPES = [["농구","🏀"],["헬스","🏋️"],["러닝","🏃"],["팀운동","🏆"],["기타","⚡"]];
@@ -276,7 +287,7 @@ const PERIODS = [["1M","1M",1],["3M","3M",3],["6M","6M",6],["1Y","1Y",12]];
 const POSITIONS = ["PG","SG","SF","PF","C"];
 const state = {
   user:null, me:null, members:[], workouts:[], teamSessions:[], unsubs:[],
-  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", openCm:new Set(), lastId:null, timer:null
+  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:"", to:"", openCm:new Set(), lastId:null, timer:null
 };
 const charts = {};
 
@@ -299,7 +310,8 @@ function showToast(t) {
 }
 
 /* ---------- 권한 판별 ---------- */
-const isSuperAdminEmail = email => !!email && ADMIN_EMAILS.includes(String(email).toLowerCase());
+const isSuperAdminEmail = email => !!email && String(email).toLowerCase() === SUPER_ADMIN_EMAIL;
+const iAmSuper = () => isSuperAdminEmail(state.user?.email);
 const isMemberAdmin = m => !!m && (m.role === "admin" || isSuperAdminEmail(m.email));
 function isCurrentUserAdmin() {
   const latest = state.members.find(m => uidOf(m) === uidOf(state.me)) || state.me;
@@ -309,6 +321,7 @@ function syncAdminUI() {
   const admin = isCurrentUserAdmin();
   $("nav-members").classList.toggle("hidden", !admin);
   $("u-adm").classList.toggle("hidden", !admin);
+  $("u-adm").textContent = iAmSuper() ? "슈퍼 관리자" : "운영진";
   if (!admin && state.tab === "members") switchTab("feed");
 }
 function syncProfile() {
@@ -468,7 +481,7 @@ async function submitWorkout(e) {
   } finally { b.disabled = false; b.textContent = "등록하기"; }
 }
 function goPost() {
-  clearTimeout(state.timer); $("ok").classList.add("hidden"); state.fType = "ALL"; switchTab("feed");
+  clearTimeout(state.timer); $("ok").classList.add("hidden"); state.fType = "ALL"; state.q = state.from = state.to = ""; $("f-member").value = "ALL"; syncFilterInputs(); switchTab("feed");
   setTimeout(() => { const el = $("post-" + state.lastId); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("hl"); } }, 150);
 }
 
@@ -558,12 +571,17 @@ function renderFeed() {
   const opts = '<option value="ALL">전체 팀원</option>' + state.members.map(m => `<option value="${esc(uidOf(m))}">#${esc(m.number)} ${esc(m.name)}</option>`).join("");
   if (ms.dataset.h !== opts) { ms.innerHTML = opts; ms.dataset.h = opts; }
   ms.value = [...ms.options].some(o => o.value === cur) ? cur : "ALL";
-  const ft = state.fType, fm = ms.value;
-  const list = state.workouts.filter(w => w.type !== "팀운동" && (ft === "ALL" || w.type === ft) && (fm === "ALL" || w.uid === fm));
+  const ft = state.fType, fm = ms.value, terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let lo = state.from, hi = state.to; if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
+  const hay = w => [w.note, w.memberName, "#" + w.memberNumber, w.type, w.date, ...(w.comments || []).flatMap(c => [c.text, c.author])].join(" ").toLowerCase();
+  const list = state.workouts.filter(w => w.type !== "팀운동" && (ft === "ALL" || w.type === ft) && (fm === "ALL" || w.uid === fm)
+    && (!lo || w.date >= lo) && (!hi || w.date <= hi) && terms.every(t => hay(w).includes(t)));
+  const filtered = ft !== "ALL" || fm !== "ALL" || terms.length || lo || hi;
+  $("f-count").textContent = filtered ? `검색 결과 ${list.length}건` : `전체 ${list.length}건`;
   const box = $("feed"), drafts = {};
   box.querySelectorAll('input[id^="ci-"]').forEach(i => { if (i.value) drafts[i.id] = i.value; });
   const act = document.activeElement && document.activeElement.id;
-  box.innerHTML = list.length ? list.map(card).join("") : '<div class="empty">등록된 개인 운동 인증이 없어요.<br>인증 탭에서 첫 기록을 남겨보세요!</div>';
+  box.innerHTML = list.length ? list.map(card).join("") : '<div class="empty">' + (filtered ? "조건에 맞는 기록이 없어요.<br>검색어나 날짜를 바꿔 보세요." : "등록된 개인 운동 인증이 없어요.<br>인증 탭에서 첫 기록을 남겨보세요!") + '</div>';
   for (const k in drafts) { const el = $(k); if (el) el.value = drafts[k]; }
   if (act && act.startsWith("ci-")) { const el = $(act); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
 }
@@ -574,17 +592,19 @@ function renderMembersAdmin() {
   $("m-cnt").textContent = state.members.length;
   $("m-body").innerHTML = state.members.length ? state.members.map(m => {
     const id = esc(uidOf(m)), sup = isSuperAdminEmail(m.email), self = uidOf(m) === uidOf(state.me);
+    const dis = sup && !iAmSuper() ? "disabled" : "";   // 슈퍼 관리자 정보는 다른 운영진이 수정 불가
     return `<div class="mr" id="mrow-${id}">
-      <div class="mr-1"><input type="number" min="0" max="99" class="inp sm" data-f="number" value="${esc(m.number)}" style="width:66px"><input type="text" maxlength="20" class="inp sm" data-f="name" value="${esc(m.name)}" style="flex:1;min-width:0"><select class="inp sm" data-f="position" style="width:74px">${POSITIONS.map(p => `<option value="${p}" ${m.position === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
+      <div class="mr-1"><input type="number" min="0" max="99" class="inp sm" data-f="number" value="${esc(m.number)}" style="width:66px" ${dis}><input type="text" maxlength="20" class="inp sm" data-f="name" value="${esc(m.name)}" style="flex:1;min-width:0" ${dis}><select class="inp sm" data-f="position" style="width:74px" ${dis}>${POSITIONS.map(p => `<option value="${p}" ${m.position === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
       <div class="mr-2"><small>${esc(m.email || "-")}</small>
-        <label class="sw"><input type="checkbox" data-f="admin" ${isMemberAdmin(m) ? "checked" : ""} ${sup ? "disabled" : ""}><span class="knob"></span>${sup ? "기본 운영진" : "운영진"}</label>
-        <div class="row"><button type="button" class="btn sm navy" data-act="saveMember" data-id="${id}">저장</button>${!self && !sup ? `<button type="button" class="btn sm red" data-act="delMember" data-id="${id}">제외</button>` : ""}</div></div></div>`;
+        <label class="sw"><input type="checkbox" data-f="admin" ${isMemberAdmin(m) ? "checked" : ""} ${sup ? "disabled" : ""}><span class="knob"></span>${sup ? "👑 슈퍼 관리자" : "운영진"}</label>
+        <div class="row">${dis ? "<small>🔒 변경할 수 없어요</small>" : `<button type="button" class="btn sm navy" data-act="saveMember" data-id="${id}">저장</button>`}${!self && !sup ? `<button type="button" class="btn sm red" data-act="delMember" data-id="${id}">제외</button>` : ""}</div></div></div>`;
   }).join("") : '<div class="empty">등록된 팀원이 없어요.</div>';
 }
 async function saveMember(id) {
   if (!isCurrentUserAdmin()) return;
   const row = $("mrow-" + id), target = state.members.find(m => uidOf(m) === id);
   if (!row || !target) return;
+  if (isSuperAdminEmail(target.email) && !iAmSuper()) return showErr("슈퍼 관리자의 정보는 변경할 수 없어요.");
   const name = row.querySelector('[data-f="name"]').value.trim(), number = num(row.querySelector('[data-f="number"]').value);
   const position = row.querySelector('[data-f="position"]').value, adm = row.querySelector('[data-f="admin"]').checked;
   if (!name) return showErr("팀원 이름을 입력해 주세요.");
@@ -714,10 +734,13 @@ function renderMatrix() {
 }
 
 /* ---------- 이벤트 연결 ---------- */
+function syncFilterInputs() { $("f-q").value = state.q; $("f-from").value = state.from; $("f-to").value = state.to; }
 const acts = {
   login, redirect: redirectLogin, logout: () => signOut(auth),
   tab: d => switchTab(d.v), period: d => { state.period = d.v; renderRecords(); },
   ftype: d => { state.fType = d.v; renderFeed(); },
+  frange: d => { const f = new Date(); f.setDate(f.getDate() - (Number(d.v) - 1)); state.from = ymd(f); state.to = today(); syncFilterInputs(); renderFeed(); },
+  freset: () => { state.q = state.from = state.to = ""; state.fType = "ALL"; $("f-member").value = "ALL"; syncFilterInputs(); renderFeed(); },
   dur: d => { $("wo-duration").value = d.v; }, type: d => selType(d.v),
   clearPhoto, goPost, closePhoto: () => $("pm").classList.add("hidden"),
   cheer: d => cheer(d.id), del: d => delPost(d.id), delCm: d => delComment(d.id, Number(d.idx)),
@@ -733,6 +756,9 @@ $("ob-form").addEventListener("submit", onboard);
 $("wo-form").addEventListener("submit", submitWorkout);
 $("wo-photo").addEventListener("change", pickPhoto);
 $("f-member").addEventListener("change", renderFeed);
+$("f-q").addEventListener("input", e => { state.q = e.target.value; renderFeed(); });
+$("f-from").addEventListener("change", e => { state.from = e.target.value; renderFeed(); });
+$("f-to").addEventListener("change", e => { state.to = e.target.value; renderFeed(); });
 $("mo-sel").addEventListener("change", renderMonthly);
 
 /* ---------- 시작 ---------- */
