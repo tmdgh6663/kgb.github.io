@@ -22,7 +22,11 @@ label{display:block;font-size:12px;color:#cbd5e1;margin:12px 0 4px}
 .btn:disabled{opacity:.6}.btn.sm{width:auto;padding:6px 12px;font-size:12px}
 .btn.alt{background:#fff;color:#0f172a}.btn.ghost{background:#1e293b;color:#cbd5e1}
 .hdr{position:sticky;top:0;z-index:30;background:rgba(11,19,43,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.1)}
+.brand{display:flex;align-items:center;gap:10px}
 .logo{font-size:17px;font-weight:900}.logo small{color:#ff8a3d;margin-left:4px}
+.sym{display:block;flex:none;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.sym.lg{width:108px;height:108px;margin:0 auto 12px;border-radius:22px}
+.sym.sm{width:34px;height:34px;border-radius:9px}
 .tab,.tb,.pb{border:1px solid rgba(255,255,255,.12);background:#0f1a38;color:#cbd5e1;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 .tab.on,.tb.on,.pb.on{background:#ff6b00;border-color:#ff6b00;color:#fff}
 .badge{background:#0f1a38;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 10px;font-weight:700}
@@ -50,9 +54,25 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.
 </head>
 <body>
 
+<svg class="hidden" aria-hidden="true">
+  <symbol id="kgb-sym" viewBox="0 0 120 120">
+    <rect width="120" height="120" rx="22" fill="#f5c518"/>
+    <path d="M20 34c8-11 21-17 34-12 6-5 15-5 21 0 12-4 24 4 27 15-8 4-16 12-19 21L34 67c-4-11-9-22-14-33z" fill="#0b132b" opacity=".92"/>
+    <path d="M35 93c11 8 25 13 38 15 11-7 19-18 23-30-9-2-19 2-25 10l-36 5z" fill="#0b132b" opacity=".92"/>
+    <path d="M60 15L95 27v34c0 23-15 39-35 47-20-8-35-24-35-47V27l35-12z" fill="#ffffff" stroke="#0b132b" stroke-width="5"/>
+    <text x="60" y="51" text-anchor="middle" font-size="22" font-weight="900" fill="#f5c518" stroke="#0b132b" stroke-width="1.6" letter-spacing="1">KGB</text>
+    <rect x="19" y="56" width="82" height="15" rx="3" fill="#0b132b"/>
+    <text x="60" y="67" text-anchor="middle" font-size="8.5" font-weight="800" fill="#f5c518" letter-spacing="1.4">BASKETBALL</text>
+    <path d="M36 74h48c-2 12-11 21-24 25-13-4-22-13-24-25z" fill="#b45309" stroke="#0b132b" stroke-width="2.5"/>
+    <path d="M60 74v25M38 82c14 2 30 2 44 0M44 74c3 8 6 16 8 23M76 74c-3 8-6 16-8 23" stroke="#0b132b" stroke-width="2" fill="none"/>
+    <polygon points="60,96 62.2,100.5 67,101.2 63.5,104.5 64.3,109.2 60,107 55.7,109.2 56.5,104.5 53,101.2 57.8,100.5" fill="#f5c518" stroke="#0b132b" stroke-width="1"/>
+  </symbol>
+</svg>
+
 <!-- 로그인 / 온보딩 -->
 <div id="gate" class="gate"><div class="card">
   <div style="text-align:center">
+    <svg class="sym lg" aria-label="KGB 심볼"><use href="#kgb-sym"></use></svg>
     <div class="logo" style="font-size:28px">KGB <small>WORKOUT</small></div>
     <p class="mu">Google 계정으로 로그인하고 팀 운동과 개인 훈련을 공유하세요.</p>
   </div>
@@ -78,7 +98,10 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.
 <!-- 메인 앱 -->
 <div id="app" class="hidden">
   <header class="hdr"><div class="wrap row between" style="padding:10px 16px">
-    <div class="logo">KGB<small>WORKOUT</small></div>
+    <div class="brand">
+      <svg class="sym sm" aria-label="KGB 심볼"><use href="#kgb-sym"></use></svg>
+      <div class="logo">KGB<small>WORKOUT</small></div>
+    </div>
     <nav class="row">
       <button class="tab" data-act="tab" data-v="feed">팀 피드</button>
       <button class="tab" data-act="tab" data-v="records">팀 운동 기록</button>
@@ -226,7 +249,7 @@ async function redirectLogin() {
 async function resolveUser(u) {
   if (!u) { state.user = null; state.me = null; unsubscribe(); gate("login"); return; }
   state.user = u;
-  subscribe();                                   // 로그인 이후에 DB 구독 시작
+  subscribe();
   let snap;
   try { snap = await withTimeout(getDoc(doc(db, "kgb_members", u.uid)), 8000, "T"); }
   catch (e) { gate("login", `프로필을 불러오지 못했어요 (${e.code || e.message}). Firestore 보안 규칙을 확인해 주세요.`); return; }
@@ -306,7 +329,7 @@ async function submitWorkout(e) {
     note: $("wo-note").value.trim(), photoUrl: state.photo, cheers: [], comments: [], createdAt: Date.now() };
   const p = setDoc(ref, post);
   try {
-    const r = await withTimeout(p, 8000, "T");   // 규칙 거부 등 실패는 여기서 예외로 잡혀요
+    const r = await withTimeout(p, 8000, "T");
     p.catch(err => showErr(`저장에 실패했어요 (${err.code || err.message}). 방금 기록이 사라질 수 있어요.`));
     state.lastId = ref.id;
     $("ok-sum").textContent = `${post.date} · ${post.type} (${post.duration}분)` + (r === "T" ? " — 네트워크가 느려 서버 저장을 확인하는 중이에요." : " 기록이 등록되었어요.");
@@ -361,7 +384,7 @@ function renderFeed() {
   const ft = $("f-type").value, fm = ms.value;
   const list = state.workouts.filter(w => (ft === "ALL" || w.type === ft) && (fm === "ALL" || w.uid === fm));
   const box = $("feed"), drafts = {};
-  box.querySelectorAll('input[id^="ci-"]').forEach(i => { if (i.value) drafts[i.id] = i.value; });   // 작성 중인 댓글 보존
+  box.querySelectorAll('input[id^="ci-"]').forEach(i => { if (i.value) drafts[i.id] = i.value; });
   const act = document.activeElement && document.activeElement.id;
   box.innerHTML = list.length ? list.map(card).join("") : '<div class="card empty" style="grid-column:1/-1">등록된 운동 인증이 없어요. \'운동 인증하기\'에서 첫 기록을 남겨보세요!</div>';
   for (const k in drafts) { const el = $(k); if (el) el.value = drafts[k]; }
@@ -393,7 +416,6 @@ function renderRecords() {
   $("p-btn").innerHTML = PERIODS.map(([k, l]) => `<button class="pb ${k === state.period ? "on" : ""}" data-act="period" data-v="${k}">${l}</button>`).join("");
   const cur = PERIODS.find(p => p[0] === state.period) || PERIODS[0];
 
-  // 전체 운동 현황 (개인 운동 포함)
   const c = cutoff(cur[2]), ow = state.workouts.filter(w => w.date >= c);
   const rows = state.members.map(m => {
     const mine = ow.filter(w => w.uid === uidOf(m)), by = {};
@@ -405,7 +427,6 @@ function renderRecords() {
   drawChart("o", "c-overall", { type: "bar", data: { labels: rows.map(r => r.label),
     datasets: TYPES.map(([t]) => ({ label: t, data: rows.map(r => r.by[t] || 0), backgroundColor: COLORS[t], borderRadius: 4 })) }, options: opt(undefined, true) });
 
-  // 팀운동 참석률
   const { stats } = teamStats(cur[2]);
   $("p-body").innerHTML = stats.length ? stats.map((s, i) => `<tr><td>${i + 1}위</td><td><b>#${esc(s.number)} ${esc(s.name)}</b></td><td>${s.count} / ${s.total}회</td><td style="color:#ff8a3d;font-weight:700">${s.rate}%</td></tr>`).join("") : '<tr><td colspan="4" class="mu">등록된 팀원이 없어요.</td></tr>';
   drawChart("p", "c-period", { type: "bar", data: { labels: stats.map(s => `#${s.number} ${s.name}`), datasets: [{ label: `${cur[1]} 참석률 (%)`, data: stats.map(s => s.rate), backgroundColor: "#ff6b00", borderRadius: 8 }] }, options: opt(100, false) });
