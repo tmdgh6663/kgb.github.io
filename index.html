@@ -96,6 +96,24 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--g);font-weight:700}
 .rk{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:12px}
+.wk{margin-top:12px}.wk-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.wk-h b{font-size:14px}
+.wk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wk-c{border-radius:16px;padding:12px 6px;text-align:center;background:linear-gradient(120deg,#12224a,#1b2d5e)}
+.wk-c.hot{background:linear-gradient(135deg,#ffb21a,#ff7a00)}
+.wk-c small{display:block;color:#aeb9d8;font-size:11px;font-weight:700}.wk-c.hot small{color:#fff3d6}
+.wk-c .v{font-size:24px;font-weight:900;line-height:1.25;color:var(--y);white-space:nowrap}.wk-c.hot .v{color:#fff}
+.wk-c .v em{font-style:normal;font-size:12px;font-weight:800;margin-left:2px;opacity:.85}
+.mb{min-width:84px}.mb>span{display:block;font-weight:800}
+.mb i{display:block;height:5px;border-radius:99px;background:#eef1f8;overflow:hidden;margin-top:3px}
+.mb u{display:block;height:100%;border-radius:99px;text-decoration:none;background:linear-gradient(90deg,#ffa31a,#ff7a00)}
+.mb.t u{background:linear-gradient(90deg,#5b9bff,#2563eb)}
+.chp.lt{color:#46526f;border-color:#cbd3e6}
+.dg th,.dg td{padding:7px 4px;text-align:center}
+.dg .nm2{text-align:left;position:sticky;left:0;background:#fff;z-index:1;padding-right:10px}
+.dg .dh{font-size:10px;font-weight:700;color:var(--g)}
+.dg .sm2{font-weight:800}
+.dt{display:inline-block;width:14px;height:14px;border-radius:50%;background:#e6eaf4;vertical-align:middle}
+.dt.on{background:linear-gradient(135deg,#ffb21a,#ff7a00);box-shadow:0 0 0 3px rgba(255,138,0,.16)}
 .rk.first{background:#fff3cc}.rk b{flex:1}.rn{width:22px;text-align:center;font-weight:900;color:var(--o)}
 .rc{color:#46526f}.rp{width:48px;text-align:right;font-weight:900}
 .mr{border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:10px}
@@ -209,19 +227,20 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
   <section id="v-records" class="pg hidden">
     <div class="sec-h"><h2>팀 기록</h2><button class="btn sm" data-act="openTeamModal">+ 팀 운동 기록하기</button></div>
     <small>출석 체크된 팀원 기준으로 팀운동 출석률과 전체 운동 현황을 집계해요.</small>
+    <div class="wk" id="wk"></div>
     <div class="top2"><div class="trophy" id="top1"></div><div class="avgc" id="avg"></div></div>
     <div class="pills" id="p-btn"></div>
-    <div class="wc"><h3>📈 운동 활동 추이</h3><div class="ch"><canvas id="c-trend"></canvas></div></div>
     <div class="wc"><h3>🏅 출석 순위</h3><div id="rank"></div></div>
     <div class="wc"><h3>💪 전체 운동 현황 <small>개인 운동 + 팀운동</small></h3>
-      <div class="ch"><canvas id="c-overall"></canvas></div>
-      <div class="tw" style="margin-top:10px"><table><thead><tr><th>순위</th><th>팀원</th><th>횟수</th><th>총 시간</th><th>종류별</th></tr></thead><tbody id="o-body"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>순위</th><th>팀원</th><th>횟수</th><th>총 시간</th><th>종류별</th></tr></thead><tbody id="o-body"></tbody></table></div>
     </div>
     <div class="wc">
       <div class="row between"><div><h3 style="margin:0">월간 팀운동 참석률</h3><small id="mo-info"></small></div><select id="mo-sel" class="inp sm" style="width:auto"></select></div>
       <div class="ch" style="margin-top:10px"><canvas id="c-month"></canvas></div>
     </div>
-    <div class="wc"><h3>🗓️ 날짜별 팀운동 출석표</h3><div id="matrix" class="tw"></div></div>
+    <div class="wc"><h3>🗓️ 팀운동 출석표</h3>
+      <div class="row between" style="margin-bottom:8px"><small id="mx-cap"></small><button class="chp lt hidden" id="mx-btn" data-act="dotsAll"></button></div>
+      <div id="matrix" class="tw"></div></div>
   </section>
 
   <!-- 운동 인증 -->
@@ -323,7 +342,7 @@ function yearStart() { return `${new Date().getFullYear()}-01-01`; }
 function yearEnd() { return `${new Date().getFullYear()}-12-31`; }
 const state = {
   user:null, me:null, members:[], workouts:[], teamSessions:[], unsubs:[],
-  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), lastId:null, timer:null
+  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), dotsAll:false, lastId:null, timer:null
 };
 const charts = {};
 
@@ -693,47 +712,34 @@ function avgRate(events) {
   const sum = events.reduce((s, e) => s + [...e.attendees].filter(u => uids.has(u)).length / uids.size, 0);
   return Math.round(sum / events.length * 100);
 }
-function buckets(months) {
-  const out = [], now = new Date();
-  if (months === 1) {
-    for (let i = 3; i >= 0; i--) {
-      const to = new Date(now); to.setDate(to.getDate() - 7 * i);
-      const from = new Date(to); from.setDate(from.getDate() - 6);
-      out.push({ label: `${from.getMonth() + 1}/${from.getDate()}`, from: ymd(from), to: ymd(to) });
-    }
-  } else {
-    for (let i = months - 1; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1), e = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-      out.push({ label: (d.getMonth() + 1) + "월", from: ymd(d), to: ymd(e) });
-    }
-  }
-  return out;
+function weekRange() {
+  const d = new Date(), s = new Date(d); s.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const e = new Date(s); e.setDate(s.getDate() + 6);
+  return { from: ymd(s), to: ymd(e), label: `${s.getMonth() + 1}/${s.getDate()} ~ ${e.getMonth() + 1}/${e.getDate()}` };
+}
+function renderWeek() {
+  const { from, to, label } = weekRange(), uids = new Set(state.members.map(uidOf)), active = new Set();
+  let count = 0, mins = 0;
+  state.workouts.filter(w => w.type !== "팀운동" && w.date >= from && w.date <= to && uids.has(w.uid)).forEach(w => { count++; mins += num(w.duration); active.add(w.uid); });
+  getTeamEvents(from).filter(e => e.date <= to).forEach(e => [...e.attendees].filter(u => uids.has(u)).forEach(u => { count++; mins += num(e.duration); active.add(u); }));
+  const time = mins >= 60 ? `${(mins / 60).toFixed(1).replace(/\.0$/, "")}<em>시간</em>` : `${mins}<em>분</em>`;
+  $("wk").innerHTML = `<div class="wk-h"><b>📅 이번 주 팀 현황</b><small>${label}</small></div>
+    <div class="wk-g"><div class="wk-c hot"><small>🔥 운동 횟수</small><div class="v">${count}<em>회</em></div></div>
+    <div class="wk-c"><small>👥 참여 인원</small><div class="v">${active.size}<em>/ ${uids.size}명</em></div></div>
+    <div class="wk-c"><small>⏱️ 총 운동 시간</small><div class="v">${time}</div></div></div>`;
 }
 function renderRecords() {
   const cur = PERIODS.find(p => p[0] === state.period) || PERIODS[0], months = cur[2];
   $("p-btn").innerHTML = PERIODS.map(([k, l]) => `<button class="pill ${k === state.period ? "on" : ""}" data-act="period" data-v="${k}">${l}</button>`).join("");
 
+  renderWeek();
   const { events, stats } = teamStats(months), t = stats[0], avg = avgRate(events);
   $("top1").innerHTML = `<div class="lb">🏆 출석 1위</div>` + (events.length && t
     ? `<div class="nm">${esc(t.name)}</div><small style="color:#aeb9d8">${t.count}회 (${t.rate}%)</small>`
     : `<div class="nm" style="font-size:16px;color:#8e9bbd">기록 없음</div>`);
   $("avg").innerHTML = `<div class="lb">팀 평균 출석률</div><div class="big">${avg === null ? "-" : avg + "<small style='font-size:18px;color:#fff'>%</small>"}</div>`;
 
-  // 운동 활동 추이
-  const uids = new Set(state.members.map(uidOf)), evAll = getTeamEvents(""), pw = state.workouts.filter(w => w.type !== "팀운동");
-  const bk = buckets(months), trend = bk.map(k => {
-    const ev = evAll.filter(e => e.date >= k.from && e.date <= k.to);
-    const mins = pw.filter(w => w.date >= k.from && w.date <= k.to).reduce((s, w) => s + num(w.duration), 0)
-      + ev.reduce((s, e) => s + num(e.duration) * [...e.attendees].filter(u => uids.has(u)).length, 0);
-    return { hrs: Math.round(mins / 6) / 10, rate: avgRate(ev) };
-  });
-  drawChart("t", "c-trend", { type: "line", data: { labels: bk.map(k => k.label), datasets: [
-    { label: "운동 시간(h)", data: trend.map(x => x.hrs), borderColor: "#ffb400", backgroundColor: "#ffb400", tension: .3, yAxisID: "y" },
-    { label: "출석률(%)", data: trend.map(x => x.rate), borderColor: "#3b82f6", backgroundColor: "#3b82f6", tension: .3, spanGaps: true, yAxisID: "y1" }] },
-    options: { responsive: true, maintainAspectRatio: false, scales: {
-      y: { beginAtZero: true, ticks: { color: TICK }, grid: { color: GRID } },
-      y1: { position: "right", min: 0, max: 100, ticks: { color: TICK, callback: v => v + "%" }, grid: { display: false } },
-      x: { ticks: { color: "#334155" }, grid: { display: false } } }, plugins: { legend: { labels: { color: "#334155", boxWidth: 12 } } } } });
+  const evAll = getTeamEvents("");
 
   // 출석 순위
   $("rank").innerHTML = stats.length ? stats.map((s, i) => `<div class="rk ${i === 0 && events.length ? "first" : ""}"><span class="rn">${i === 0 && events.length ? "👑" : i + 1}</span>${av(s.number)}<b>${esc(s.name)}</b><span class="rc">${s.count}/${s.total}회</span><span class="rp">${s.rate}%</span></div>`).join("") : '<div class="empty">등록된 팀원이 없어요.</div>';
@@ -746,8 +752,11 @@ function renderRecords() {
     if (att.length) by["팀운동"] = att.length;
     return { label: `#${m.number} ${m.name}`, n: mine.length + att.length, min: mine.reduce((s, w) => s + num(w.duration), 0) + att.reduce((s, e) => s + num(e.duration), 0), by };
   }).sort((a, b) => b.n - a.n || b.min - a.min);
-  $("o-body").innerHTML = rows.length ? rows.map((r, i) => `<tr><td>${i + 1}위</td><td><b>${esc(r.label)}</b></td><td>${r.n}회</td><td>${Math.floor(r.min / 60)}시간 ${r.min % 60}분</td><td>${Object.entries(r.by).map(([k, n]) => `${esc(k)} ${n}`).join(" · ") || "-"}</td></tr>`).join("") : '<tr><td colspan="5">등록된 팀원이 없어요.</td></tr>';
-  drawChart("o", "c-overall", { type: "bar", data: { labels: rows.map(r => r.label), datasets: ALL_CHART_TYPES.map(([k]) => ({ label: k, data: rows.map(r => r.by[k] || 0), backgroundColor: COLORS[k], borderRadius: 4 })) }, options: opt(undefined, true) });
+  const maxN = Math.max(1, ...rows.map(r => r.n)), maxM = Math.max(1, ...rows.map(r => r.min)), medal = ["🥇", "🥈", "🥉"];
+  $("o-body").innerHTML = rows.length ? rows.map((r, i) => `<tr><td>${r.n > 0 && i < 3 ? medal[i] : i + 1 + "위"}</td><td><b>${esc(r.label)}</b></td>
+    <td><div class="mb"><span>${r.n}회</span><i><u style="width:${Math.round(r.n / maxN * 100)}%"></u></i></div></td>
+    <td><div class="mb t"><span>${Math.floor(r.min / 60)}시간 ${r.min % 60}분</span><i><u style="width:${Math.round(r.min / maxM * 100)}%"></u></i></div></td>
+    <td>${Object.entries(r.by).map(([k, n]) => `${esc(k)} ${n}`).join(" · ") || "-"}</td></tr>`).join("") : '<tr><td colspan="5">등록된 팀원이 없어요.</td></tr>';
 
   const mlist = [...new Set([...evAll.map(e => e.date.slice(0, 7)), today().slice(0, 7)])].sort().reverse();
   const sel = $("mo-sel"), prev = sel.value, h = mlist.join();
@@ -762,9 +771,22 @@ function renderMonthly() {
   drawChart("m", "c-month", { type: "bar", data: { labels: state.members.map(m => `#${m.number} ${m.name}`), datasets: [{ label: `${mo} 참석률 (%)`, data: rates, backgroundColor: "#ffb400", borderRadius: 8 }] }, options: opt(100, false) });
 }
 function renderMatrix() {
-  const ev = getTeamEvents("").sort((a, b) => b.date.localeCompare(a.date));
-  if (!ev.length || !state.members.length) { $("matrix").innerHTML = '<div class="empty">아직 등록된 팀 운동 기록이 없어요.<br>위의 \'+ 팀 운동 기록하기\'로 출석을 기록해 보세요.</div>'; return; }
-  $("matrix").innerHTML = `<table><thead><tr><th>날짜</th><th>내용</th>${state.members.map(m => `<th style="text-align:center">#${esc(m.number)} ${esc(m.name)}</th>`).join("")}</tr></thead><tbody>${ev.map(e => `<tr><td><b>${esc(e.date)}</b></td><td><small>${esc(e.note || "팀운동")}</small></td>${state.members.map(m => { const ok = e.attendees.has(uidOf(m)); return `<td style="text-align:center;font-weight:900;color:${ok ? "#10b981" : "#cbd5e1"}">${ok ? "O" : "-"}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+  const all = getTeamEvents(""), btn = $("mx-btn");
+  if (!all.length || !state.members.length) {
+    $("matrix").innerHTML = '<div class="empty">아직 등록된 팀 운동 기록이 없어요.<br>위의 \'+ 팀 운동 기록하기\'로 출석을 기록해 보세요.</div>';
+    $("mx-cap").textContent = ""; btn.classList.add("hidden"); return;
+  }
+  const ev = state.dotsAll ? all : all.slice(-10), last3 = all.slice(-3);
+  $("mx-cap").innerHTML = `${state.dotsAll ? "전체" : "최근"} ${ev.length}회 · <span class="dt on" style="width:10px;height:10px;box-shadow:none"></span> 출석 <span class="dt" style="width:10px;height:10px"></span> 결석`;
+  btn.classList.toggle("hidden", all.length <= 10);
+  btn.textContent = state.dotsAll ? "최근 10회만" : `전체 ${all.length}회 보기`;
+  const head = ev.map(e => `<th class="dh" title="${esc(e.note || "팀운동")}">${esc(e.date.slice(5).replace("-", "/"))}</th>`).join("");
+  const rows = state.members.map(m => {
+    const uid = uidOf(m), cnt = ev.filter(e => e.attendees.has(uid)).length;
+    const warn = all.length >= 3 && last3.every(e => !e.attendees.has(uid));
+    return `<tr><td class="nm2"><b style="color:#e86f00">#${esc(m.number)}</b> ${esc(m.name)}</td>${ev.map(e => { const ok = e.attendees.has(uid); return `<td><span class="dt ${ok ? "on" : ""}" title="${esc(e.date)} ${ok ? "출석" : "결석"}"></span></td>`; }).join("")}<td class="sm2">${cnt}/${ev.length}${warn ? ' <span title="최근 3회 연속 결석">⚠️</span>' : ""}</td></tr>`;
+  }).join("");
+  $("matrix").innerHTML = `<table class="dg"><thead><tr><th class="nm2">팀원</th>${head}<th>출석</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /* ---------- 이벤트 연결 ---------- */
@@ -780,6 +802,7 @@ const acts = {
   cheer: d => cheer(d.id), del: d => delPost(d.id), delCm: d => delComment(d.id, Number(d.idx)),
   toggleCm: d => { state.openCm.has(d.id) ? state.openCm.delete(d.id) : state.openCm.add(d.id); renderFeed(); },
   photo: d => showPhoto(d.id), saveMember: d => saveMember(d.id), delMember: d => delMember(d.id),
+  dotsAll: () => { state.dotsAll = !state.dotsAll; renderMatrix(); },
   openTeamModal, closeTeamModal, checkAll: d => setAllTeamChecks(d.v === "1")
 };
 document.addEventListener("click", e => { const t = e.target.closest("[data-act]"); if (t && acts[t.dataset.act]) acts[t.dataset.act](t.dataset); });
