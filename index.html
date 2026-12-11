@@ -68,8 +68,8 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
 .sbox{position:relative}.sbox>span{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
 .sbox .inp{padding-left:38px}
 .frow{display:flex;gap:8px;align-items:center;margin-top:8px}.frow .inp{flex:1}
-.chp{border:1px solid rgba(255,255,255,.18);background:none;color:#c7d0ea;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.chp.rs{border-color:rgba(255,138,0,.6);color:#ffb27a}
+.chp{border:1px solid rgba(255,255,255,.18);background:none;color:#c7d0ea;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,color .16s,box-shadow .16s}
+.chp.on{background:rgba(255,138,0,.2);border-color:#ff9a24;color:#ffd09a;box-shadow:0 0 0 1px rgba(255,154,36,.22),0 0 12px rgba(255,138,0,.28)}
 .pc-top{display:flex;align-items:center;gap:10px}
 .pc-who{flex:1;min-width:0}.pc-who b{display:block;font-size:15px}
 .tag{background:var(--navy);color:#fff;border-radius:8px;padding:3px 11px;font-size:12px;font-weight:800}
@@ -251,9 +251,9 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
         </button>
         <div class="filter-details" id="filter-details">
           <div class="filter-details-inner">
-            <div class="sbox"><span>🔍</span><input id="f-q" class="inp" type="search" placeholder="키워드 검색 (내용·댓글·이름·종류)" autocomplete="off"></div>
+            <div class="sbox"><span>🔍</span><input id="f-q" class="inp" type="search" placeholder="키워드 검색 (게시글 내용·작성자 이름)" autocomplete="off"></div>
             <div class="frow"><input id="f-from" type="date" class="inp sm" aria-label="시작일"><small>~</small><input id="f-to" type="date" class="inp sm" aria-label="종료일"></div>
-            <div class="frow" style="margin-bottom:2px;justify-content:space-between"><div class="row" style="gap:6px"><button class="chp" data-act="frange" data-v="1">오늘</button><button class="chp" data-act="frange" data-v="7">7일</button><button class="chp" data-act="frange" data-v="30">30일</button><button class="chp rs" data-act="freset">올해</button></div><small id="f-count"></small></div>
+            <div class="frow" style="margin-bottom:2px;justify-content:space-between"><div class="row" style="gap:6px"><button class="chp" data-act="frange" data-v="1">오늘</button><button class="chp" data-act="frange" data-v="7">7일</button><button class="chp" data-act="frange" data-v="30">30일</button><button class="chp" data-act="freset" aria-pressed="false">올해</button></div><small id="f-count"></small></div>
           </div>
         </div>
       </div>
@@ -732,13 +732,25 @@ function card(p) {
 }
 function renderFeed() {
   document.querySelectorAll('[data-act="ftype"]').forEach(b => b.classList.toggle("on", b.dataset.v === state.fType));
-  // 팀원 이름과 등번호도 키워드 통합검색(hay)에 포함하므로 별도 팀원 필터는 사용하지 않음
   const ft = state.fType, terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let lo = state.from, hi = state.to; if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
-  const hay = w => [w.note, w.memberName, "#" + w.memberNumber, normalizeWorkoutType(w.type), w.date, ...(w.comments || []).flatMap(c => [c.text, c.author])].join(" ").toLowerCase();
+  const defaultRange = lo === yearStart() && hi === yearEnd();
+  const rangeButtons = document.querySelectorAll('[data-act="frange"], [data-act="freset"]');
+  rangeButtons.forEach(b => {
+    let active = false;
+    if (b.dataset.act === "freset") active = defaultRange;
+    else {
+      const days = Number(b.dataset.v), end = today(), startDate = new Date();
+      startDate.setDate(startDate.getDate() - (days - 1));
+      active = lo === ymd(startDate) && hi === end;
+    }
+    b.classList.toggle("on", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+  // 키워드는 게시글 본문과 작성자 이름만 대상으로 검색합니다. 댓글·등번호·운동 종류·날짜는 제외합니다.
+  const hay = w => [w.note, w.memberName].join(" ").toLowerCase();
   const list = state.workouts.filter(w => w.type !== "팀운동" && (ft === "ALL" || normalizeWorkoutType(w.type) === ft)
     && (!lo || w.date >= lo) && (!hi || w.date <= hi) && terms.every(t => hay(w).includes(t)));
-  const defaultRange = lo === yearStart() && hi === yearEnd();
   const filtered = ft !== "ALL" || terms.length || (!defaultRange && (lo || hi));
   $("f-count").textContent = filtered ? `검색 결과 ${list.length}건` : `전체 ${list.length}건`;
   const box = $("feed"), drafts = {};
@@ -927,8 +939,8 @@ function openVoteModal(id) {
   $("vt-btn").textContent = v ? "수정 저장" : "투표 올리기";
   $("vt-title").value = v ? v.title : ""; $("vt-date").value = v ? v.date || "" : ""; $("vt-time").value = v ? v.time || "" : "";
   $("vt-place").value = v ? v.place || "" : ""; $("vt-note").value = v ? v.note || "" : "";
-  // datetime-local의 min/max 브라우저 검증이 submit 이벤트를 가로채지 않도록 제거하고,
-  // 과거 시간 및 7일 초과 여부는 submitVoteForm에서 안내문으로 검증한다.
+  // datetime-local의 브라우저 min/max 제한을 제거합니다.
+  // 마감 시간은 submitVoteForm에서 현재 시간 이후인지 확인하며, 7일 제한은 적용하지 않습니다.
   $("vt-end").removeAttribute("min"); $("vt-end").removeAttribute("max");
   $("vt-end").value = toLocalInput(v ? v.closesAt : now + WEEK_MS);
   $("vt-end").disabled = !isOpen; $("vt-quick").classList.toggle("hidden", !isOpen || !!v);
@@ -1137,7 +1149,8 @@ const acts = {
   tab: d => switchTab(d.v), period: d => { state.period = d.v; renderRecords(); },
   ftype: d => { state.fType = d.v; renderFeed(); },
   frange: d => { const f = new Date(); f.setDate(f.getDate() - (Number(d.v) - 1)); state.from = ymd(f); state.to = today(); syncFilterInputs(); renderFeed(); },
-  freset: () => { state.q = ""; state.from = yearStart(); state.to = yearEnd(); state.fType = "ALL"; syncFilterInputs(); renderFeed(); },
+  // 올해 필터는 날짜 범위만 초기화하고 키워드·운동 종류 조건은 유지합니다.
+  freset: () => { state.from = yearStart(); state.to = yearEnd(); syncFilterInputs(); renderFeed(); },
   dur: d => { $("wo-duration").value = d.v; }, type: d => selType(d.v),
   clearPhoto, goPost, closePhoto: () => $("pm").classList.add("hidden"),
   cheer: d => cheer(d.id), del: d => delPost(d.id), delCm: d => delComment(d.id, Number(d.idx)),
