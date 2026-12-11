@@ -256,8 +256,8 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
     <div class="wk" id="wk"></div>
     <div class="top2"><div class="trophy" id="top1"></div><div class="avgc" id="avg"></div></div>
     <div class="pills" id="p-btn"></div>
-    <div class="wc"><h3>🏅 출석 순위</h3><div id="rank"></div></div>
-    <div class="wc"><h3>💪 전체 운동 현황 <small>개인 운동 + 팀운동</small></h3>
+    <div class="wc"><h3>🏅 팀 운동 출석 순위</h3><div id="rank"></div></div>
+    <div class="wc"><h3>💪 팀원별 운동 현황 <small>개인 운동 + 팀 운동</small></h3>
       <div class="tw"><table><thead><tr><th>순위</th><th>팀원</th><th>횟수</th><th>총 시간</th><th>종류별</th></tr></thead><tbody id="o-body"></tbody></table></div>
     </div>
     <div class="wc">
@@ -300,7 +300,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
   <section id="v-members" class="pg hidden">
     <div class="sec-h"><h2>팀 관리 <span class="adm-tag">운영진 전용</span></h2></div>
     <small>팀원 이름·등번호·포지션을 수정하고 운영진 권한을 부여하거나 해제해요.</small>
-    <div class="wc" style="margin-top:12px"><h3>👥 팀원 명단 (<span id="m-cnt">0</span>명)</h3><div id="m-body"></div></div>
+    <div class="wc" style="margin-top:12px"><h3>👥 팀원 (<span id="m-cnt">0</span>명)</h3><div id="m-body"></div></div>
   </section>
 
   <nav class="tabbar" aria-label="메인 메뉴">
@@ -344,8 +344,9 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
   <div class="wc">
     <div class="row between">
       <div><h3 id="vt-h" style="margin:0">투표 만들기</h3></div>
-      <button type="button" class="lnk" data-act="closeVoteModal">닫기</button>
+      <button type="button" class="lnk" data-act="closeVoteModal" aria-label="투표 만들기 창 닫기">닫기</button>
     </div>
+    <div id="vt-error" class="err hidden" role="alert" aria-live="polite" style="position:static;margin:8px 0"></div>
     <form id="vt-form" style="margin-top:6px">
       <label>안건 제목 *</label><input id="vt-title" class="inp" maxlength="60" required placeholder="예: 이번 주 토요일 연습경기 참석">
       <div class="two"><div><label>📅 날짜 (선택)</label><input id="vt-date" type="date" class="inp"></div><div><label>⏰ 시간 (선택)</label><input id="vt-time" type="time" class="inp"></div></div>
@@ -372,7 +373,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCM1WvxV9eoFfevowhbvmBKsO0q_3t7Drg",
@@ -392,6 +393,8 @@ provider.setCustomParameters({ prompt: "select_account" });
 const SUPER_ADMIN_EMAIL = "tmdghcjswowl6663@gmail.com".toLowerCase();
 
 const TYPES = [["농구","🏀"],["헬스","🏋️"],["러닝","🏃"],["기타","⚡"]];
+// 이전 버전에서 잘못 저장된 운동 종류 표기를 화면과 통계에서 바로잡습니다.
+const normalizeWorkoutType = t => t === "입니다" ? "러닝" : String(t || "기타");
 const ALL_CHART_TYPES = [["농구","🏀"],["헬스","🏋️"],["러닝","🏃"],["팀운동","🏆"],["기타","⚡"]];
 const COLORS = {"농구":"#ff8a00","헬스":"#3b82f6","러닝":"#22c55e","팀운동":"#f5c518","기타":"#94a3b8"};
 const PERIODS = [["1M","1M",1],["3M","3M",3],["6M","6M",6],["1Y","1Y",12]];
@@ -677,7 +680,7 @@ function card(p) {
   const cs = p.cheers || [], cm = p.comments || [], ph = safePhoto(p.photoUrl), open = state.openCm.has(p.id);
   const cmHtml = cm.length ? cm.map((c, i) => `<div class="cm-item"><div><b>${esc(c.author)}</b> ${esc(c.text)}</div>${admin || c.uid === me ? `<button type="button" class="lnk" data-act="delCm" data-id="${id}" data-idx="${i}">삭제</button>` : ""}</div>`).join("") : '<small>첫 댓글을 남겨보세요.</small>';
   return `<article id="post-${id}" class="wc">
-  <div class="pc-top">${av(p.memberNumber)}<div class="pc-who"><b>${esc(p.memberName)}</b><small>${esc(ago(p.createdAt))} · ${esc(p.date)}</small></div><span class="tag">${esc(p.type)}</span>${admin || p.uid === me ? `<button class="lnk" data-act="del" data-id="${id}">삭제</button>` : ""}</div>
+  <div class="pc-top">${av(p.memberNumber)}<div class="pc-who"><b>${esc(p.memberName)}</b><small>${esc(ago(p.createdAt))} · ${esc(p.date)}</small></div><span class="tag">${esc(normalizeWorkoutType(p.type))}</span>${admin || p.uid === me ? `<button class="lnk" data-act="del" data-id="${id}">삭제</button>` : ""}</div>
   <div class="pc-body"><div class="pc-txt"><p>${esc(p.note)}</p><div class="meta">🕐 ${esc(p.duration)}분</div></div>${ph ? `<img class="thumb" src="${ph}" alt="운동 인증샷" data-act="photo" data-id="${id}">` : ""}</div>
   <button class="cheer ${cs.includes(me) ? "on" : ""}" data-act="cheer" data-id="${id}">💪 응원하기 (${cs.length})</button>
   <button class="cm-tog" data-act="toggleCm" data-id="${id}"><span>💬 댓글 ${cm.length}개</span><span>${open ? "⌃" : "›"}</span></button>
@@ -688,8 +691,8 @@ function renderFeed() {
   // 팀원 이름과 등번호도 키워드 통합검색(hay)에 포함하므로 별도 팀원 필터는 사용하지 않음
   const ft = state.fType, terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let lo = state.from, hi = state.to; if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
-  const hay = w => [w.note, w.memberName, "#" + w.memberNumber, w.type, w.date, ...(w.comments || []).flatMap(c => [c.text, c.author])].join(" ").toLowerCase();
-  const list = state.workouts.filter(w => w.type !== "팀운동" && (ft === "ALL" || w.type === ft)
+  const hay = w => [w.note, w.memberName, "#" + w.memberNumber, normalizeWorkoutType(w.type), w.date, ...(w.comments || []).flatMap(c => [c.text, c.author])].join(" ").toLowerCase();
+  const list = state.workouts.filter(w => w.type !== "팀운동" && (ft === "ALL" || normalizeWorkoutType(w.type) === ft)
     && (!lo || w.date >= lo) && (!hi || w.date <= hi) && terms.every(t => hay(w).includes(t)));
   const defaultRange = lo === yearStart() && hi === yearEnd();
   const filtered = ft !== "ALL" || terms.length || (!defaultRange && (lo || hi));
@@ -867,12 +870,15 @@ function openVoteModal(id) {
   if (id && !(v && canEditVote(v))) return;
   state.editVote = v ? v.id : null;
   const now = Date.now(), isOpen = !v || v.closesAt > now;
+  hideErr();
+  $("vt-error").textContent = ""; $("vt-error").classList.add("hidden");
   $("vt-h").textContent = v ? "투표 수정" : "투표 만들기";
   $("vt-btn").textContent = v ? "수정 저장" : "투표 올리기";
   $("vt-title").value = v ? v.title : ""; $("vt-date").value = v ? v.date || "" : ""; $("vt-time").value = v ? v.time || "" : "";
   $("vt-place").value = v ? v.place || "" : ""; $("vt-note").value = v ? v.note || "" : "";
-  const base = v ? v.createdAt : now;
-  $("vt-end").min = toLocalInput(now + 60000); $("vt-end").max = toLocalInput(base + WEEK_MS);
+  // datetime-local의 min/max 브라우저 검증이 submit 이벤트를 가로채지 않도록 제거하고,
+  // 과거 시간 및 7일 초과 여부는 submitVoteForm에서 안내문으로 검증한다.
+  $("vt-end").removeAttribute("min"); $("vt-end").removeAttribute("max");
   $("vt-end").value = toLocalInput(v ? v.closesAt : now + WEEK_MS);
   $("vt-end").disabled = !isOpen; $("vt-quick").classList.toggle("hidden", !isOpen || !!v);
   $("vt-endnote").textContent = !isOpen ? "이미 마감된 투표는 마감 시간을 바꿀 수 없어요." : v ? "게시 시각으로부터 최대 7일 안에서 바꿀 수 있어요." : "게시 후 최대 7일까지 정할 수 있어요. 마감 시간이 되면 자동으로 닫히고, 그 뒤에는 댓글만 남길 수 있어요.";
@@ -881,33 +887,73 @@ function openVoteModal(id) {
 const closeVoteModal = () => $("vt-mod").classList.add("hidden");
 async function submitVoteForm(e) {
   e.preventDefault();
-  const b = $("vt-btn"); b.disabled = true;
-  const f = { title: $("vt-title").value.trim(), date: $("vt-date").value, time: $("vt-time").value, place: $("vt-place").value.trim(), note: $("vt-note").value.trim() };
-  const now = Date.now(), endMs = $("vt-end").value ? new Date($("vt-end").value).getTime() : NaN;
+  hideErr();
+  const b = $("vt-btn"), inlineError = $("vt-error");
+  const f = {
+    title: $("vt-title").value.trim(),
+    date: $("vt-date").value,
+    time: $("vt-time").value,
+    place: $("vt-place").value.trim(),
+    note: $("vt-note").value.trim()
+  };
+  // datetime-local은 브라우저의 현지 시간 기준으로 변환합니다.
+  const endValue = $("vt-end").value;
+  const endMs = endValue ? new Date(endValue).getTime() : NaN;
+  const now = Date.now();
+  const fail = message => { throw new Error(message); };
   try {
-    if (!f.title) throw { message: "안건 제목을 입력해 주세요." };
+    if (!state.me) fail("로그인 상태를 확인할 수 없어요. 다시 로그인해 주세요.");
+    if (!f.title) fail("안건 제목을 입력해 주세요.");
+    if (!endValue || !Number.isFinite(endMs)) fail("투표 마감 날짜와 시간을 올바르게 입력해 주세요.");
+
     if (state.editVote) {
       const v = state.votes.find(x => x.id === state.editVote);
-      if (!v || !canEditVote(v)) throw { message: "수정 권한이 없어요." };
-      if (v.closesAt > now && endMs !== v.closesAt) {   // 진행 중인 투표만 마감 시간 변경 가능
-        if (!(endMs > now + 30000)) throw { message: "마감 시간은 지금보다 뒤로 정해 주세요." };
-        if (endMs > v.createdAt + WEEK_MS) throw { message: "마감 시간은 게시 후 7일을 넘길 수 없어요." };
+      if (!v || !canEditVote(v)) fail("수정 권한이 없어요.");
+      if (v.closesAt > now && endMs !== Number(v.closesAt)) {
+        if (endMs <= now) fail("마감 시간은 현재 시간보다 뒤로 설정해 주세요.");
+        if (endMs > Number(v.createdAt) + WEEK_MS) fail("마감 시간은 게시 후 7일을 넘길 수 없어요.");
         f.closesAt = endMs;
       }
-      const r = await withTimeout(updateDoc(doc(db, "kgb_votes", v.id), f), 8000, "T");
-      if (r === "T") throw { message: "네트워크가 느려 저장이 지연되고 있어요." };
+      b.disabled = true;
+      b.textContent = "저장 중...";
+      await updateDoc(doc(db, "kgb_votes", v.id), f);
       showToast("투표를 수정했어요.");
     } else {
-      if (!(endMs > now + 30000)) throw { message: "마감 시간은 지금보다 뒤로 정해 주세요." };
-      if (endMs > now + WEEK_MS) throw { message: "마감 시간은 최대 7일 뒤까지 정할 수 있어요." };
-      const r = await withTimeout(setDoc(doc(collection(db, "kgb_votes")), { ...f, kind: "custom", createdBy: uidOf(state.me), createdByName: state.me.name,
-        createdAt: now, closesAt: endMs, responses: {}, comments: [], hidden: false }), 8000, "T");
-      if (r === "T") throw { message: "네트워크가 느려 저장이 지연되고 있어요." };
-      state.vTab = "open"; showToast(`투표를 올렸어요. ${fmtDT(endMs)}에 마감돼요.`);
+      if (endMs <= now) fail("마감 시간은 현재 시간보다 뒤로 설정해 주세요.");
+      if (endMs > now + WEEK_MS) fail("마감 시간은 최대 7일 뒤까지 설정할 수 있어요.");
+      b.disabled = true;
+      b.textContent = "등록 중...";
+      const payload = {
+        ...f,
+        kind: "custom",
+        createdBy: uidOf(state.me),
+        createdByName: state.me.name || "팀원",
+        createdAt: Date.now(),
+        closesAt: endMs,
+        responses: {},
+        comments: [],
+        hidden: false
+      };
+      // addDoc로 새 문서를 생성하고, 성공/실패는 Firestore 응답을 그대로 기다립니다.
+      await addDoc(collection(db, "kgb_votes"), payload);
+      state.vTab = "open";
+      state.vLimit = 20;
+      showToast(`투표를 올렸어요. ${fmtDT(endMs)}에 마감돼요.`);
     }
+    inlineError.textContent = "";
+    inlineError.classList.add("hidden");
     closeVoteModal();
-  } catch (err) { showErr(`투표 저장 실패 (${err.code || err.message})`); }
-  finally { b.disabled = false; }
+  } catch (err) {
+    const code = err && err.code ? ` (${err.code})` : "";
+    const message = err && err.message ? err.message : "알 수 없는 오류가 발생했어요.";
+    const detail = `투표 저장 실패${code}: ${message}`;
+    inlineError.textContent = detail;
+    inlineError.classList.remove("hidden");
+    showErr(detail);
+  } finally {
+    b.disabled = false;
+    b.textContent = state.editVote ? "수정 저장" : "투표 올리기";
+  }
 }
 async function deleteVote(id) {
   const v = state.votes.find(x => x.id === id); if (!v || !canEditVote(v)) return;
@@ -969,7 +1015,7 @@ function renderWeek() {
   const time = mins >= 60 ? `${(mins / 60).toFixed(1).replace(/\.0$/, "")}<em>시간</em>` : `${mins}<em>분</em>`;
   $("wk").innerHTML = `<div class="wk-h"><b>📅 이번 주 팀 현황</b><small>${label}</small></div>
     <div class="wk-g"><div class="wk-c hot"><small>🔥 운동 횟수</small><div class="v">${count}<em>회</em></div></div>
-    <div class="wk-c"><small>👥 참여 인원</small><div class="v">${active.size}<em>/ ${uids.size}명</em></div></div>
+    <div class="wk-c"><small>👥 참여 팀원</small><div class="v">${active.size}<em>/ ${uids.size}명</em></div></div>
     <div class="wk-c"><small>⏱️ 총 운동 시간</small><div class="v">${time}</div></div></div>`;
 }
 function renderRecords() {
@@ -992,7 +1038,7 @@ function renderRecords() {
   const c = cutoff(months), personal = state.workouts.filter(w => w.type !== "팀운동" && w.date >= c), teamEv = getTeamEvents(c);
   const rows = state.members.map(m => {
     const uid = uidOf(m), mine = personal.filter(w => w.uid === uid), att = teamEv.filter(ev => ev.attendees.has(uid)), by = {};
-    mine.forEach(w => by[w.type] = (by[w.type] || 0) + 1);
+    mine.forEach(w => { const type = normalizeWorkoutType(w.type); by[type] = (by[type] || 0) + 1; });
     if (att.length) by["팀운동"] = att.length;
     return { label: `#${m.number} ${m.name}`, n: mine.length + att.length, min: mine.reduce((s, w) => s + num(w.duration), 0) + att.reduce((s, e) => s + num(e.duration), 0), by };
   }).sort((a, b) => b.n - a.n || b.min - a.min);
@@ -1061,6 +1107,8 @@ $("tm-form").addEventListener("submit", submitTeamSession);
 $("feed").addEventListener("submit", e => { const f = e.target.closest("form[data-id]"); if (f) { e.preventDefault(); comment(f.dataset.id, f.querySelector("input")); } });
 $("votes").addEventListener("submit", e => { const f = e.target.closest("form[data-vid]"); if (f) { e.preventDefault(); voteComment(f.dataset.vid, f.querySelector("input")); } });
 $("vt-form").addEventListener("submit", submitVoteForm);
+$("vt-end").addEventListener("input", () => { hideErr(); $("vt-error").classList.add("hidden"); });
+$("vt-title").addEventListener("input", () => { hideErr(); $("vt-error").classList.add("hidden"); });
 $("ob-form").addEventListener("submit", onboard);
 $("wo-form").addEventListener("submit", submitWorkout);
 $("wo-photo").addEventListener("change", pickPhoto);
