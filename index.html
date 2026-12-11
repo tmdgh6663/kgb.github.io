@@ -124,20 +124,15 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
 .vm{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#46526f;font-weight:700}
 .vn{white-space:pre-line;margin:8px 0 0;font-size:13px;color:#46526f;word-break:break-word}
  .vby{font-size:12px;color:var(--g);margin-top:6px}
-/* 투표 관리: 헤더 오른쪽의 작은 아이콘으로 이동하고 삭제는 더보기 메뉴 안에 배치 */
+/* 투표 관리: 헤더 오른쪽에 작은 수정·삭제 아이콘 배치 */
 .v-owner-actions{display:inline-flex;align-items:center;gap:5px;margin-left:7px;flex:0 0 auto}
 .v-owner-iconbtn{width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #dce3f1;border-radius:50%;background:#fff;color:#52617e;font-family:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(20,35,75,.05);padding:0}
 .v-owner-iconbtn.edit{color:#2457c5;border-color:#cbd9f8;background:#f4f7ff}
-.v-owner-iconbtn:focus-visible,.v-owner-menu summary:focus-visible{outline:2px solid rgba(59,130,246,.45);outline-offset:2px}
-.v-owner-menu{position:relative;display:inline-flex}
-.v-owner-menu summary{list-style:none;width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e2cbd0;border-radius:50%;background:#fff8f8;color:#a43a50;font-size:19px;font-weight:800;line-height:1;cursor:pointer;user-select:none}
-.v-owner-menu summary::-webkit-details-marker{display:none}
-.v-owner-menu[open] summary{background:#fff0f2;border-color:#f1b9c3}
-.v-owner-menu-pop{position:absolute;z-index:20;right:0;top:calc(100% + 6px);min-width:116px;padding:5px;background:#fff;border:1px solid #e4e8f1;border-radius:12px;box-shadow:0 8px 22px rgba(20,35,75,.16)}
-.v-owner-delete{width:100%;min-height:34px;padding:7px 10px;border:0;border-radius:8px;background:#fff;color:#be123c;text-align:left;font:700 12px inherit;cursor:pointer}
-.v-owner-delete:hover,.v-owner-delete:focus-visible{background:#fff1f2;outline:none}
+.v-owner-iconbtn.delete{color:#be123c;border-color:#f3c6ce;background:#fff5f6}
+.v-owner-iconbtn:focus-visible{outline:2px solid rgba(59,130,246,.45);outline-offset:2px}
+.v-owner-iconbtn.delete:focus-visible{outline-color:rgba(190,18,60,.35)}
 .v-owner-meta{font-size:11px;color:var(--g);font-weight:700;line-height:1.4;margin-top:2px}
-@media(max-width:380px){.v-owner-actions{gap:4px;margin-left:5px}.v-owner-iconbtn,.v-owner-menu summary{width:27px;height:27px}}
+@media(max-width:380px){.v-owner-actions{gap:4px;margin-left:5px}.v-owner-iconbtn{width:27px;height:27px}}
 .vb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 10px}
 .vb button{border:2px solid var(--line);background:#f7f9fd;border-radius:14px;padding:10px 4px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;color:#46526f;line-height:1.3}
 .vb button small{display:block;font-size:12px;font-weight:700;color:inherit;opacity:.85}
@@ -868,9 +863,9 @@ function voteCard(v) {
   <div class="vc-top"><span class="vk ${v.kind === "weekly" ? "w" : ""}">${v.kind === "weekly" ? "정기운동" : "안건"}</span>${status}
     ${canEditVote(v) ? `<div class="v-owner-actions" role="group" aria-label="투표 관리">
       <button type="button" class="v-owner-iconbtn edit" data-act="vedit" data-id="${id}" aria-label="투표 수정" title="투표 수정">✎</button>
-      <details class="v-owner-menu"><summary aria-label="투표 관리 메뉴" title="투표 관리 메뉴">⋯</summary>
-        <div class="v-owner-menu-pop"><button type="button" class="v-owner-delete" data-act="vdel" data-id="${id}">투표 삭제</button></div>
-      </details>
+      <button type="button" class="v-owner-iconbtn delete" data-act="vdel" data-id="${id}" aria-label="투표 삭제" title="투표 삭제">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"/></svg>
+      </button>
     </div>` : ""}
   </div>
   <div class="vt">${esc(v.title)}</div>
