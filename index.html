@@ -117,7 +117,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
 .bdg{position:absolute;top:9px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 2px #0b1633;font-style:normal}
 .vc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .vk{border-radius:8px;padding:2px 9px;font-size:11px;font-weight:800;color:#fff;background:var(--navy)}.vk.w{background:linear-gradient(135deg,#ffa31a,#ff7a00)}
-.vs{margin-left:auto;font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;background:#e8f7ee;color:#15803d}.vs.soon{background:#fff0dc;color:#c2570c}.vs.end{background:#eef1f8;color:#7a859f}
+.vs{margin-left:auto;font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;background:#e8f7ee;color:#15803d}.vs.soon{background:#fff0dc;color:#c2570c}.vs.end{background:#cfd5e6;color:#56627f}
 .vt{font-size:17px;font-weight:900;margin:8px 0 4px;word-break:break-word}
 .vm{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#46526f;font-weight:700}
 .vn{white-space:pre-line;margin:8px 0 0;font-size:13px;color:#46526f;word-break:break-word}
@@ -127,6 +127,17 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
 .vb button small{display:block;font-size:12px;font-weight:700;color:inherit;opacity:.85}
 .vb button.on{color:#fff}.vb button.on.y{background:#16a34a;border-color:#16a34a}.vb button.on.n{background:#e11d48;border-color:#e11d48}.vb button.on.m{background:#f59e0b;border-color:#f59e0b}
 .vb button:disabled{cursor:not-allowed;opacity:.7}
+.vcard{border-left:5px solid transparent}
+.vopen{border-left-color:#16a34a;box-shadow:0 12px 26px -16px rgba(22,163,74,.7)}.vopen.soon{border-left-color:#f59e0b;box-shadow:0 12px 26px -16px rgba(245,158,11,.75)}
+.vclosed{background:#e4e8f1;color:#7b86a3;border-left-color:#aab4cc}
+.vclosed .vt{color:#5b6786}.vclosed .vm,.vclosed .vn,.vclosed .vdl,.vclosed .cm-tog,.vclosed .vby{color:#7b86a3}
+.vclosed .vk,.vclosed .vk.w{background:#8a94ae}.vclosed .cm{border-top-color:#cfd6e6}.vclosed .vl{border-top-color:#cfd6e6}
+.vclosed .bar3{filter:grayscale(.8);opacity:.75}.vclosed .chip2{background:#d5dbea}
+.vdl{font-size:12px;font-weight:800;color:#46526f;margin-top:6px}
+.vlock{background:#d3d9e9;color:#4b5775;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:800;margin-top:10px}
+.vres{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.rp2{border-radius:99px;padding:4px 12px;font-size:12px;font-weight:800;background:#d3d9e9;color:#56627f}.rp2.me{background:#56627f;color:#fff}.rp2.none{background:transparent;border:1px dashed #aab4cc}
+.vhint{display:block;margin-bottom:6px}
 .bar3{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#eef1f8}.bar3 i{display:block;height:100%}
 .vl{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}.vlr{padding:5px 0}.vlr>b{font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.chip2{background:#f1f4fb;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;color:#46526f}
@@ -262,7 +273,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
   <!-- 투표 -->
   <section id="v-votes" class="pg hidden">
     <div class="sec-h"><h2>투표</h2><button class="btn sm" data-act="vnew">+ 투표 만들기</button></div>
-    <small>정기운동 참석 투표는 매주 월요일 오전 7시에 자동으로 올라와요. 모든 투표는 게시 후 7일 동안만 할 수 있어요.</small>
+    <small>정기운동 참석 투표는 매주 월요일 오전 7시에 올라오고 금요일 낮 12시에 마감돼요. 마감된 투표는 댓글만 남길 수 있어요.</small>
     <div class="pills" id="v-pills"></div>
     <div id="votes"></div>
   </section>
@@ -342,6 +353,10 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
       <div class="two"><div><label>📅 날짜 (선택)</label><input id="vt-date" type="date" class="inp"></div><div><label>⏰ 시간 (선택)</label><input id="vt-time" type="time" class="inp"></div></div>
       <label>📍 장소 (선택)</label><input id="vt-place" class="inp" maxlength="60" placeholder="예: OO체육관">
       <label>📝 기타 내용 (선택)</label><textarea id="vt-note" class="inp" rows="3" maxlength="500" placeholder="준비물, 참고 사항 등"></textarea>
+      <label>⏳ 투표 마감 시간 *</label>
+      <input id="vt-end" type="datetime-local" class="inp" required>
+      <div class="row" id="vt-quick" style="margin-top:8px"><button type="button" class="dp" data-act="vend" data-d="1">1일 후</button><button type="button" class="dp" data-act="vend" data-d="3">3일 후</button><button type="button" class="dp" data-act="vend" data-d="7">7일 후</button></div>
+      <small id="vt-endnote" style="display:block;margin-top:6px">게시 후 최대 7일까지 정할 수 있어요. 마감 시간이 되면 자동으로 닫히고, 그 뒤에는 댓글만 남길 수 있어요.</small>
       <div class="row" style="margin-top:16px;flex-wrap:nowrap">
         <button type="button" class="btn ghost" style="flex:1;background:#eef1f8;color:#46526f" data-act="closeVoteModal">취소</button>
         <button id="vt-btn" type="submit" class="btn" style="flex:2">투표 올리기</button>
@@ -387,7 +402,7 @@ function yearStart() { return `${new Date().getFullYear()}-01-01`; }
 function yearEnd() { return `${new Date().getFullYear()}-12-31`; }
 const state = {
   user:null, me:null, members:[], workouts:[], teamSessions:[], unsubs:[],
-  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), dotsAll:false, votes:[], votesLoaded:false, weeklyTried:"", vTab:"open", vLimit:20, openVc:new Set(), openVs:new Set(), editVote:null, lastId:null, timer:null
+  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), dotsAll:false, votes:[], votesLoaded:false, weeklyTried:"", weeklyRetryAt:0, closeTimer:null, vTab:"open", vLimit:20, openVc:new Set(), openVs:new Set(), editVote:null, lastId:null, timer:null
 };
 const charts = {};
 
@@ -453,7 +468,7 @@ function renderAll() {
   if (!state.me) return;
   const latest = state.members.find(m => uidOf(m) === uidOf(state.me));
   if (latest) { state.me = latest; syncProfile(); }
-  syncAdminUI(); syncVoteBadge();
+  syncAdminUI(); syncVoteBadge(); scheduleCloseRender();
   if (state.tab === "feed") renderFeed();
   else if (state.tab === "records") renderRecords();
   else if (state.tab === "votes") renderVotes();
@@ -528,7 +543,7 @@ function subscribe() {
     }, bad)
   ];
 }
-function unsubscribe() { state.unsubs.forEach(f => f()); state.unsubs = []; state.members = []; state.workouts = []; state.teamSessions = []; state.votes = []; state.votesLoaded = false; state.weeklyTried = ""; }
+function unsubscribe() { state.unsubs.forEach(f => f()); state.unsubs = []; state.members = []; state.workouts = []; state.teamSessions = []; state.votes = []; state.votesLoaded = false; state.weeklyTried = ""; state.weeklyRetryAt = 0; }
 
 /* ---------- 개인 운동 인증 작성 ---------- */
 function selType(t) {
@@ -726,10 +741,12 @@ async function delMember(id) {
 }
 
 /* ---------- 투표 ---------- */
-const WEEK_MS = 7 * 86400000, WD = ["일", "월", "화", "수", "목", "금", "토"];
+const WEEK_MS = 7 * 86400000, WEEKLY_CLOSE_MS = 4 * 86400000 + 5 * 3600000 /* 월 07:00 + 4일 5시간 = 금 12:00 */, WD = ["일", "월", "화", "수", "목", "금", "토"];
 const VCH = [["참", "👍", "y", "#16a34a"], ["불", "👎", "n", "#e11d48"], ["미정", "🤔", "m", "#f59e0b"]];
 const p2 = n => String(n).padStart(2, "0");
 const fmtDate = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const fmtDT = ms => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+const toLocalInput = ms => { const d = new Date(ms); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`; };
 const leftTxt = ms => { const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000); return d > 0 ? `${d}일 ${h}시간` : h > 0 ? `${h}시간 ${m}분` : `${Math.max(m, 1)}분`; };
 
 /* 이번 주 월요일 오전 7시(한국 시간) 기준 정기운동 투표 정보 */
@@ -739,22 +756,28 @@ function weeklyInfo() {
   if (k.getTime() < mon) mon -= WEEK_MS;                                                    // 월요일 07:00 전이면 지난주
   const md = new Date(mon), end = new Date(mon + 6 * 86400000);
   const y = md.getUTCFullYear(), m = md.getUTCMonth() + 1, d = md.getUTCDate();
-  return { id: `weekly_${y}-${p2(m)}-${p2(d)}`, at: mon - H9, label: `${m}/${d} ~ ${end.getUTCMonth() + 1}/${end.getUTCDate()}` };
+  return { id: `weekly_${y}-${p2(m)}-${p2(d)}`, at: mon - H9, close: mon - H9 + WEEKLY_CLOSE_MS, label: `${m}/${d} ~ ${end.getUTCMonth() + 1}/${end.getUTCDate()}` };
 }
 /* 앱을 여는 사람이 있으면, 이번 주 정기운동 투표가 없을 때 한 번만 자동 생성 (트랜잭션으로 중복 방지) */
 async function ensureWeekly() {
   if (!state.me || !state.votesLoaded) return;
   const w = weeklyInfo();
-  if (state.weeklyTried === w.id) return;
+  if (state.weeklyTried === w.id || Date.now() < state.weeklyRetryAt) return;
+  if (state.votes.some(v => v.id === w.id) || Date.now() >= w.close) { state.weeklyTried = w.id; return; }   // 이미 있거나, 금요일 12시가 지났으면 만들지 않음
   state.weeklyTried = w.id;
-  if (state.votes.some(v => v.id === w.id)) return;
   try {
     await runTransaction(db, async tx => {
       const ref = doc(db, "kgb_votes", w.id), snap = await tx.get(ref);
-      if (!snap.exists()) tx.set(ref, { title: `정기운동 참석 투표 (${w.label})`, date: "", time: "", place: "", note: "금주 정기운동 참석 여부를 선택해 주세요.",
-        kind: "weekly", createdBy: "system", createdByName: "자동 생성", createdAt: w.at, closesAt: w.at + WEEK_MS, responses: {}, comments: [], hidden: false });
+      if (!snap.exists()) tx.set(ref, { title: `정기운동 참석 투표 (${w.label})`, date: "", time: "", place: "", note: "금주 정기운동 참석 여부를 선택해 주세요. (금요일 낮 12시 마감)",
+        kind: "weekly", createdBy: "system", createdByName: "자동 생성", createdAt: w.at, closesAt: w.close, responses: {}, comments: [], hidden: false });
     });
-  } catch (e) { console.warn("정기운동 투표 자동 생성 실패:", e); }
+  } catch (e) { console.warn("정기운동 투표 자동 생성 실패:", e); state.weeklyTried = ""; state.weeklyRetryAt = Date.now() + 60000; }   // 저장 실패 시 1분 뒤 재시도
+}
+/* 마감 시각이 되면 화면이 바로 마감 상태로 바뀌도록 예약 */
+function scheduleCloseRender() {
+  clearTimeout(state.closeTimer);
+  const now = Date.now(), next = state.votes.filter(v => !v.hidden && v.closesAt > now).map(v => v.closesAt).sort((a, b) => a - b)[0];
+  if (next) state.closeTimer = setTimeout(renderAll, Math.min(next - now + 700, 2000000000));
 }
 function syncVoteBadge() {
   const me = uidOf(state.me), now = Date.now();
@@ -762,7 +785,9 @@ function syncVoteBadge() {
   $("v-badge").classList.toggle("hidden", !state.me || n === 0);
 }
 const nameOf = (uid, r) => { const m = state.members.find(x => uidOf(x) === uid); return m ? `#${m.number} ${m.name}` : (r && r.n) || "(탈퇴)"; };
-const canEditVote = v => isCurrentUserAdmin() || v.createdBy === uidOf(state.me);
+/* 일반 팀원이 "자기가 만든 투표"를 수정·삭제할 수 있게 할지 (false면 운영진만). 보안 규칙도 같이 맞춰야 해요. */
+const CREATOR_CAN_EDIT = true;
+const canEditVote = v => isCurrentUserAdmin() || (CREATOR_CAN_EDIT && v.createdBy === uidOf(state.me));
 
 function voteCard(v) {
   const id = esc(v.id), me = uidOf(state.me), res = v.responses || {}, now = Date.now(), open = v.closesAt > now, mine = res[me] && res[me].c, left = v.closesAt - now;
@@ -772,26 +797,33 @@ function voteCard(v) {
   const answered = by["참"].length + by["불"].length + by["미정"].length, total = Math.max(state.members.length, answered) || 1;
   const cm = v.comments || [], admin = isCurrentUserAdmin(), vsOpen = state.openVs.has(v.id), cmOpen = state.openVc.has(v.id);
   const meta = [fmtDate(v.date) && `📅 ${esc(fmtDate(v.date))}`, v.time && `⏰ ${esc(v.time)}`, v.place && `📍 ${esc(v.place)}`].filter(Boolean).map(x => `<span>${x}</span>`).join("");
-  const btns = VCH.map(([c, em, cls]) => `<button type="button" class="${cls} ${mine === c ? "on" : ""}" data-act="cast" data-id="${id}" data-c="${c}" ${open ? "" : "disabled"}>${em} ${c}<small>${by[c].length}명</small></button>`).join("");
+  const btns = VCH.map(([c, em, cls]) => `<button type="button" class="${cls} ${mine === c ? "on" : ""}" data-act="cast" data-id="${id}" data-c="${c}">${em} ${c}<small>${by[c].length}명</small></button>`).join("");
   const bar = VCH.map(([c, , , col]) => by[c].length ? `<i style="width:${by[c].length / total * 100}%;background:${col}"></i>` : "").join("");
   const lists = [...VCH.map(([c, , , col]) => `<div class="vlr"><b style="color:${col}">${c} ${by[c].length}명</b><div class="chips">${by[c].map(n => `<span class="chip2">${esc(n)}</span>`).join("") || "<small>-</small>"}</div></div>`),
     `<div class="vlr"><b style="color:#7a859f">미응답 ${none.length}명</b><div class="chips">${none.map(n => `<span class="chip2">${esc(n)}</span>`).join("") || "<small>-</small>"}</div></div>`].join("");
   const cmHtml = cm.length ? cm.map((c, i) => `<div class="cm-item"><div><b>${esc(c.author)}</b> ${esc(c.text)}</div>${admin || c.uid === me ? `<button type="button" class="lnk" data-act="vdc" data-id="${id}" data-idx="${i}">삭제</button>` : ""}</div>`).join("") : "<small>첫 댓글을 남겨보세요.</small>";
-  return `<article id="vote-${id}" class="wc">
-  <div class="vc-top"><span class="vk ${v.kind === "weekly" ? "w" : ""}">${v.kind === "weekly" ? "정기운동" : "안건"}</span>${open ? `<span class="vs ${left < 86400000 ? "soon" : ""}">⏳ ${leftTxt(left)} 남음</span>` : '<span class="vs end">마감</span>'}</div>
+  const status = open ? `<span class="vs ${left < 86400000 ? "soon" : ""}">🟢 진행 중 · ⏳ ${leftTxt(left)} 남음</span>` : '<span class="vs end">🔒 마감</span>';
+  // 진행 중: 큰 투표 버튼 / 마감: 버튼 없이 결과만 (댓글만 가능)
+  const action = open ? `<div class="vb">${btns}</div>`
+    : `<div class="vlock">🔒 마감된 투표예요 · 이제 댓글만 남길 수 있어요</div>
+       <div class="vres">${VCH.map(([c, em, cls]) => `<span class="rp2 ${mine === c ? "me" : ""}">${em} ${c} ${by[c].length}</span>`).join("")}<span class="rp2 none">미응답 ${none.length}</span></div>
+       <div class="vby" style="margin-top:0">${mine ? `✔ 내 선택: ${esc(mine)}` : "내가 투표하지 않은 안건이에요"}</div>`;
+  return `<article id="vote-${id}" class="wc vcard ${open ? "vopen" + (left < 86400000 ? " soon" : "") : "vclosed"}">
+  <div class="vc-top"><span class="vk ${v.kind === "weekly" ? "w" : ""}">${v.kind === "weekly" ? "정기운동" : "안건"}</span>${status}</div>
   <div class="vt">${esc(v.title)}</div>
   ${meta ? `<div class="vm">${meta}</div>` : ""}${v.note ? `<p class="vn">${esc(v.note)}</p>` : ""}
+  <div class="vdl">⏰ 마감 ${esc(fmtDT(v.closesAt))}</div>
   <div class="vby">${esc(v.createdByName || "")} · ${esc(ago(v.createdAt))}${canEditVote(v) ? ` · <button class="lnk" data-act="vedit" data-id="${id}">수정</button><button class="lnk" data-act="vdel" data-id="${id}">삭제</button>` : ""}</div>
-  <div class="vb">${btns}</div>
+  ${action}
   <div class="bar3">${bar}</div>
   <button class="cm-tog" data-act="toggleVs" data-id="${id}"><span>👥 투표 현황 ${answered}/${state.members.length}명 응답</span><span>${vsOpen ? "⌃" : "›"}</span></button>
   <div class="vl ${vsOpen ? "" : "hidden"}">${lists}</div>
   <button class="cm-tog" data-act="toggleVc" data-id="${id}"><span>💬 댓글 ${cm.length}개</span><span>${cmOpen ? "⌃" : "›"}</span></button>
-  <div class="cm ${cmOpen ? "" : "hidden"}">${cmHtml}<form data-vid="${id}"><input id="vci-${id}" class="inp sm" placeholder="댓글 입력..." maxlength="200"><button class="btn sm">등록</button></form></div></article>`;
+  <div class="cm ${cmOpen ? "" : "hidden"}">${open ? "" : '<small class="vhint">마감된 투표는 댓글만 남길 수 있어요.</small>'}${cmHtml}<form data-vid="${id}"><input id="vci-${id}" class="inp sm" placeholder="댓글 입력..." maxlength="200"><button class="btn sm">등록</button></form></div></article>`;
 }
 function renderVotes() {
   const now = Date.now(), all = state.votes.filter(v => !v.hidden);
-  const open = all.filter(v => v.closesAt > now), closed = all.filter(v => v.closesAt <= now);
+  const open = all.filter(v => v.closesAt > now).sort((a, b) => a.closesAt - b.closesAt), closed = all.filter(v => v.closesAt <= now).sort((a, b) => b.closesAt - a.closesAt);   // 진행 중: 마감 임박 순 / 마감: 최근 순
   $("v-pills").innerHTML = `<button class="pill ${state.vTab === "open" ? "on" : ""}" data-act="vtab" data-v="open">진행 중 ${open.length}</button><button class="pill ${state.vTab === "closed" ? "on" : ""}" data-act="vtab" data-v="closed">마감 ${closed.length}</button>`;
   const list = state.vTab === "open" ? open : closed, shown = list.slice(0, state.vLimit);
   const box = $("votes"), drafts = {};
@@ -826,11 +858,17 @@ function openVoteModal(id) {
   const v = id && state.votes.find(x => x.id === id);
   if (id && !(v && canEditVote(v))) return;
   state.editVote = v ? v.id : null;
+  const now = Date.now(), isOpen = !v || v.closesAt > now;
   $("vt-h").textContent = v ? "투표 수정" : "투표 만들기";
-  $("vt-info").textContent = v ? "내용만 수정할 수 있어요. 투표 기간(7일)과 응답은 그대로 유지돼요." : "제목만 필수예요. 나머지는 비워 둬도 돼요. 투표는 게시 후 7일간 진행돼요.";
+  $("vt-info").textContent = v ? "내용과 마감 시간을 수정할 수 있어요. 지금까지의 응답은 그대로 유지돼요." : "제목과 마감 시간만 필수예요. 나머지는 비워 둬도 돼요.";
   $("vt-btn").textContent = v ? "수정 저장" : "투표 올리기";
   $("vt-title").value = v ? v.title : ""; $("vt-date").value = v ? v.date || "" : ""; $("vt-time").value = v ? v.time || "" : "";
   $("vt-place").value = v ? v.place || "" : ""; $("vt-note").value = v ? v.note || "" : "";
+  const base = v ? v.createdAt : now;
+  $("vt-end").min = toLocalInput(now + 60000); $("vt-end").max = toLocalInput(base + WEEK_MS);
+  $("vt-end").value = toLocalInput(v ? v.closesAt : now + WEEK_MS);
+  $("vt-end").disabled = !isOpen; $("vt-quick").classList.toggle("hidden", !isOpen || !!v);
+  $("vt-endnote").textContent = !isOpen ? "이미 마감된 투표는 마감 시간을 바꿀 수 없어요." : v ? "게시 시각으로부터 최대 7일 안에서 바꿀 수 있어요." : "게시 후 최대 7일까지 정할 수 있어요. 마감 시간이 되면 자동으로 닫히고, 그 뒤에는 댓글만 남길 수 있어요.";
   $("vt-mod").classList.remove("hidden");
 }
 const closeVoteModal = () => $("vt-mod").classList.add("hidden");
@@ -838,20 +876,27 @@ async function submitVoteForm(e) {
   e.preventDefault();
   const b = $("vt-btn"); b.disabled = true;
   const f = { title: $("vt-title").value.trim(), date: $("vt-date").value, time: $("vt-time").value, place: $("vt-place").value.trim(), note: $("vt-note").value.trim() };
+  const now = Date.now(), endMs = $("vt-end").value ? new Date($("vt-end").value).getTime() : NaN;
   try {
     if (!f.title) throw { message: "안건 제목을 입력해 주세요." };
     if (state.editVote) {
       const v = state.votes.find(x => x.id === state.editVote);
       if (!v || !canEditVote(v)) throw { message: "수정 권한이 없어요." };
+      if (v.closesAt > now && endMs !== v.closesAt) {   // 진행 중인 투표만 마감 시간 변경 가능
+        if (!(endMs > now + 30000)) throw { message: "마감 시간은 지금보다 뒤로 정해 주세요." };
+        if (endMs > v.createdAt + WEEK_MS) throw { message: "마감 시간은 게시 후 7일을 넘길 수 없어요." };
+        f.closesAt = endMs;
+      }
       const r = await withTimeout(updateDoc(doc(db, "kgb_votes", v.id), f), 8000, "T");
       if (r === "T") throw { message: "네트워크가 느려 저장이 지연되고 있어요." };
       showToast("투표를 수정했어요.");
     } else {
-      const now = Date.now();
+      if (!(endMs > now + 30000)) throw { message: "마감 시간은 지금보다 뒤로 정해 주세요." };
+      if (endMs > now + WEEK_MS) throw { message: "마감 시간은 최대 7일 뒤까지 정할 수 있어요." };
       const r = await withTimeout(setDoc(doc(collection(db, "kgb_votes")), { ...f, kind: "custom", createdBy: uidOf(state.me), createdByName: state.me.name,
-        createdAt: now, closesAt: now + WEEK_MS, responses: {}, comments: [], hidden: false }), 8000, "T");
+        createdAt: now, closesAt: endMs, responses: {}, comments: [], hidden: false }), 8000, "T");
       if (r === "T") throw { message: "네트워크가 느려 저장이 지연되고 있어요." };
-      state.vTab = "open"; showToast("투표를 올렸어요. 7일 동안 진행돼요.");
+      state.vTab = "open"; showToast(`투표를 올렸어요. ${fmtDT(endMs)}에 마감돼요.`);
     }
     closeVoteModal();
   } catch (err) { showErr(`투표 저장 실패 (${err.code || err.message})`); }
@@ -995,6 +1040,7 @@ const acts = {
   toggleCm: d => { state.openCm.has(d.id) ? state.openCm.delete(d.id) : state.openCm.add(d.id); renderFeed(); },
   photo: d => showPhoto(d.id), saveMember: d => saveMember(d.id), delMember: d => delMember(d.id),
   dotsAll: () => { state.dotsAll = !state.dotsAll; renderMatrix(); },
+  vend: d => { $("vt-end").value = toLocalInput(Date.now() + Number(d.d) * 86400000); },
   vnew: () => openVoteModal(null), vedit: d => openVoteModal(d.id), vdel: d => deleteVote(d.id), closeVoteModal,
   vtab: d => { state.vTab = d.v; state.vLimit = 20; renderVotes(); }, vmore: () => { state.vLimit += 20; renderVotes(); },
   cast: d => castVote(d.id, d.c), vdc: d => delVoteComment(d.id, Number(d.idx)),
