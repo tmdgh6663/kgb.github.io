@@ -253,7 +253,6 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
   <!-- 팀 기록 -->
   <section id="v-records" class="pg hidden">
     <div class="sec-h"><h2>팀 기록</h2><button class="btn sm" data-act="openTeamModal">+ 팀 운동 기록하기</button></div>
-    <small>출석 체크된 팀원 기준으로 팀운동 출석률과 전체 운동 현황을 집계해요.</small>
     <div class="wk" id="wk"></div>
     <div class="top2"><div class="trophy" id="top1"></div><div class="avgc" id="avg"></div></div>
     <div class="pills" id="p-btn"></div>
@@ -273,7 +272,6 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
   <!-- 투표 -->
   <section id="v-votes" class="pg hidden">
     <div class="sec-h"><h2>투표</h2><button class="btn sm" data-act="vnew">+ 투표 만들기</button></div>
-    <small>정기운동 참석 투표는 매주 월요일 오전 7시에 올라오고 금요일 낮 12시에 마감돼요. 마감된 투표는 댓글만 남길 수 있어요.</small>
     <div class="pills" id="v-pills"></div>
     <div id="votes"></div>
   </section>
@@ -318,7 +316,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
 <div id="tm-mod" class="mod hidden">
   <div class="wc">
     <div class="row between">
-      <div><h3 style="margin:0">팀 운동 기록하기</h3><small>출석한 팀원을 체크하면 팀 기록에 반영돼요.</small></div>
+      <div><h3 style="margin:0">팀 운동 기록하기</h3></div>
       <button type="button" class="lnk" data-act="closeTeamModal">닫기</button>
     </div>
     <form id="tm-form" style="margin-top:6px">
@@ -345,7 +343,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
 <div id="vt-mod" class="mod hidden">
   <div class="wc">
     <div class="row between">
-      <div><h3 id="vt-h" style="margin:0">투표 만들기</h3><small id="vt-info">제목만 필수예요. 나머지는 비워 둬도 돼요. 투표는 게시 후 7일간 진행돼요.</small></div>
+      <div><h3 id="vt-h" style="margin:0">투표 만들기</h3></div>
       <button type="button" class="lnk" data-act="closeVoteModal">닫기</button>
     </div>
     <form id="vt-form" style="margin-top:6px">
@@ -860,7 +858,6 @@ function openVoteModal(id) {
   state.editVote = v ? v.id : null;
   const now = Date.now(), isOpen = !v || v.closesAt > now;
   $("vt-h").textContent = v ? "투표 수정" : "투표 만들기";
-  $("vt-info").textContent = v ? "내용과 마감 시간을 수정할 수 있어요. 지금까지의 응답은 그대로 유지돼요." : "제목과 마감 시간만 필수예요. 나머지는 비워 둬도 돼요.";
   $("vt-btn").textContent = v ? "수정 저장" : "투표 올리기";
   $("vt-title").value = v ? v.title : ""; $("vt-date").value = v ? v.date || "" : ""; $("vt-time").value = v ? v.time || "" : "";
   $("vt-place").value = v ? v.place || "" : ""; $("vt-note").value = v ? v.note || "" : "";
