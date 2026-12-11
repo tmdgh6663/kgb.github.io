@@ -867,14 +867,12 @@ function openVoteModal(id) {
   if (id && !(v && canEditVote(v))) return;
   state.editVote = v ? v.id : null;
   const now = Date.now(), isOpen = !v || v.closesAt > now;
-  hideErr();
   $("vt-h").textContent = v ? "투표 수정" : "투표 만들기";
   $("vt-btn").textContent = v ? "수정 저장" : "투표 올리기";
   $("vt-title").value = v ? v.title : ""; $("vt-date").value = v ? v.date || "" : ""; $("vt-time").value = v ? v.time || "" : "";
   $("vt-place").value = v ? v.place || "" : ""; $("vt-note").value = v ? v.note || "" : "";
-  // datetime-local의 min/max 브라우저 검증이 submit 이벤트를 가로채지 않도록 제거하고,
-  // 과거 시간 및 7일 초과 여부는 submitVoteForm에서 안내문으로 검증한다.
-  $("vt-end").removeAttribute("min"); $("vt-end").removeAttribute("max");
+  const base = v ? v.createdAt : now;
+  $("vt-end").min = toLocalInput(now + 60000); $("vt-end").max = toLocalInput(base + WEEK_MS);
   $("vt-end").value = toLocalInput(v ? v.closesAt : now + WEEK_MS);
   $("vt-end").disabled = !isOpen; $("vt-quick").classList.toggle("hidden", !isOpen || !!v);
   $("vt-endnote").textContent = !isOpen ? "이미 마감된 투표는 마감 시간을 바꿀 수 없어요." : v ? "게시 시각으로부터 최대 7일 안에서 바꿀 수 있어요." : "게시 후 최대 7일까지 정할 수 있어요. 마감 시간이 되면 자동으로 닫히고, 그 뒤에는 댓글만 남길 수 있어요.";
@@ -883,13 +881,11 @@ function openVoteModal(id) {
 const closeVoteModal = () => $("vt-mod").classList.add("hidden");
 async function submitVoteForm(e) {
   e.preventDefault();
-  hideErr();
-  const b = $("vt-btn");
+  const b = $("vt-btn"); b.disabled = true;
   const f = { title: $("vt-title").value.trim(), date: $("vt-date").value, time: $("vt-time").value, place: $("vt-place").value.trim(), note: $("vt-note").value.trim() };
   const now = Date.now(), endMs = $("vt-end").value ? new Date($("vt-end").value).getTime() : NaN;
   try {
     if (!f.title) throw { message: "안건 제목을 입력해 주세요." };
-    b.disabled = true;
     if (state.editVote) {
       const v = state.votes.find(x => x.id === state.editVote);
       if (!v || !canEditVote(v)) throw { message: "수정 권한이 없어요." };
@@ -900,14 +896,14 @@ async function submitVoteForm(e) {
       }
       const r = await withTimeout(updateDoc(doc(db, "kgb_votes", v.id), f), 8000, "T");
       if (r === "T") throw { message: "네트워크가 느려 저장이 지연되고 있어요." };
-      hideErr(); showToast("투표를 수정했어요.");
+      showToast("투표를 수정했어요.");
     } else {
       if (!(endMs > now + 30000)) throw { message: "마감 시간은 지금보다 뒤로 정해 주세요." };
       if (endMs > now + WEEK_MS) throw { message: "마감 시간은 최대 7일 뒤까지 정할 수 있어요." };
       const r = await withTimeout(setDoc(doc(collection(db, "kgb_votes")), { ...f, kind: "custom", createdBy: uidOf(state.me), createdByName: state.me.name,
         createdAt: now, closesAt: endMs, responses: {}, comments: [], hidden: false }), 8000, "T");
       if (r === "T") throw { message: "네트워크가 느려 저장이 지연되고 있어요." };
-      state.vTab = "open"; hideErr(); showToast(`투표를 올렸어요. ${fmtDT(endMs)}에 마감돼요.`);
+      state.vTab = "open"; showToast(`투표를 올렸어요. ${fmtDT(endMs)}에 마감돼요.`);
     }
     closeVoteModal();
   } catch (err) { showErr(`투표 저장 실패 (${err.code || err.message})`); }
@@ -1065,8 +1061,6 @@ $("tm-form").addEventListener("submit", submitTeamSession);
 $("feed").addEventListener("submit", e => { const f = e.target.closest("form[data-id]"); if (f) { e.preventDefault(); comment(f.dataset.id, f.querySelector("input")); } });
 $("votes").addEventListener("submit", e => { const f = e.target.closest("form[data-vid]"); if (f) { e.preventDefault(); voteComment(f.dataset.vid, f.querySelector("input")); } });
 $("vt-form").addEventListener("submit", submitVoteForm);
-$("vt-end").addEventListener("input", hideErr);
-$("vt-title").addEventListener("input", hideErr);
 $("ob-form").addEventListener("submit", onboard);
 $("wo-form").addEventListener("submit", submitWorkout);
 $("wo-photo").addEventListener("change", pickPhoto);
