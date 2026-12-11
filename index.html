@@ -711,7 +711,7 @@ function renderMembersAdmin() {
     const dis = sup && !iAmSuper() ? "disabled" : "";   // 슈퍼 관리자 정보는 다른 운영진이 수정 불가
     return `<div class="mr" id="mrow-${id}">
       <div class="mr-1"><input type="number" min="0" max="99" class="inp sm" data-f="number" value="${esc(m.number)}" style="width:66px" ${dis}><input type="text" maxlength="20" class="inp sm" data-f="name" value="${esc(m.name)}" style="flex:1;min-width:0" ${dis}><select class="inp sm" data-f="position" style="width:74px" ${dis}>${POSITIONS.map(p => `<option value="${p}" ${m.position === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
-      <div class="mr-2"><small>${esc(m.email || "-")}</small>
+      <div class="mr-2">
         <label class="sw"><input type="checkbox" data-f="admin" ${isMemberAdmin(m) ? "checked" : ""} ${sup ? "disabled" : ""}><span class="knob"></span>${sup ? "👑 슈퍼 관리자" : "운영진"}</label>
         <div class="row">${dis ? "<small>🔒 변경할 수 없어요</small>" : `<button type="button" class="btn sm navy" data-act="saveMember" data-id="${id}">저장</button>`}${!self && !sup ? `<button type="button" class="btn sm red" data-act="delMember" data-id="${id}">제외</button>` : ""}</div></div></div>`;
   }).join("") : '<div class="empty">등록된 팀원이 없어요.</div>';
