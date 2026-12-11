@@ -706,7 +706,13 @@ function renderFeed() {
 function renderMembersAdmin() {
   if (!isCurrentUserAdmin()) return;
   $("m-cnt").textContent = state.members.length;
-  $("m-body").innerHTML = state.members.length ? state.members.map(m => {
+  // 관리창 표시 순서: 슈퍼 관리자 → 관리자 → 일반 팀원, 각 그룹은 이름 가나다순
+  const orderedMembers = [...state.members].sort((a, b) => {
+    const rank = m => isSuperAdminEmail(m.email) ? 0 : isMemberAdmin(m) ? 1 : 2;
+    const rankDiff = rank(a) - rank(b);
+    return rankDiff || String(a.name || "").localeCompare(String(b.name || ""), "ko-KR");
+  });
+  $("m-body").innerHTML = orderedMembers.length ? orderedMembers.map(m => {
     const id = esc(uidOf(m)), sup = isSuperAdminEmail(m.email), self = uidOf(m) === uidOf(state.me);
     const dis = sup && !iAmSuper() ? "disabled" : "";   // 슈퍼 관리자 정보는 다른 운영진이 수정 불가
     return `<div class="mr" id="mrow-${id}">
@@ -821,7 +827,11 @@ function voteCard(v) {
 }
 function renderVotes() {
   const now = Date.now(), all = state.votes.filter(v => !v.hidden);
-  const open = all.filter(v => v.closesAt > now).sort((a, b) => a.closesAt - b.closesAt), closed = all.filter(v => v.closesAt <= now).sort((a, b) => b.closesAt - a.closesAt);   // 진행 중: 마감 임박 순 / 마감: 최근 순
+  // 정기운동 투표를 항상 그룹 최상단에 두고, 나머지는 생성일 최신순으로 표시
+  const voteOrder = (a, b) => (a.kind === "weekly" ? 0 : 1) - (b.kind === "weekly" ? 0 : 1)
+    || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+  const open = all.filter(v => v.closesAt > now).sort(voteOrder);
+  const closed = all.filter(v => v.closesAt <= now).sort(voteOrder);
   $("v-pills").innerHTML = `<button class="pill ${state.vTab === "open" ? "on" : ""}" data-act="vtab" data-v="open">진행 중 ${open.length}</button><button class="pill ${state.vTab === "closed" ? "on" : ""}" data-act="vtab" data-v="closed">마감 ${closed.length}</button>`;
   const list = state.vTab === "open" ? open : closed, shown = list.slice(0, state.vLimit);
   const box = $("votes"), drafts = {};
