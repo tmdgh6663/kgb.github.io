@@ -366,7 +366,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
       <label>⏳ 투표 마감 시간 *</label>
       <input id="vt-end" type="datetime-local" class="inp" required>
       <div class="row" id="vt-quick" style="margin-top:8px"><button type="button" class="dp" data-act="vend" data-d="1">1일 후</button><button type="button" class="dp" data-act="vend" data-d="3">3일 후</button><button type="button" class="dp" data-act="vend" data-d="7">7일 후</button></div>
-      <small id="vt-endnote" style="display:block;margin-top:6px">게시 후 최대 7일까지 정할 수 있어요. 마감 시간이 되면 자동으로 닫히고, 그 뒤에는 댓글만 남길 수 있어요.</small>
+      <small id="vt-endnote" style="display:block;margin-top:6px">원하는 날짜와 시간으로 마감 시점을 정할 수 있어요. 마감 시간이 되면 자동으로 닫히고, 그 뒤에는 댓글만 남길 수 있어요.</small>
       <div class="row" style="margin-top:16px;flex-wrap:nowrap">
         <button type="button" class="btn ghost" style="flex:1;background:#eef1f8;color:#46526f" data-act="closeVoteModal">취소</button>
         <button id="vt-btn" type="submit" class="btn" style="flex:2">투표 올리기</button>
@@ -932,7 +932,7 @@ function openVoteModal(id) {
   $("vt-end").removeAttribute("min"); $("vt-end").removeAttribute("max");
   $("vt-end").value = toLocalInput(v ? v.closesAt : now + WEEK_MS);
   $("vt-end").disabled = !isOpen; $("vt-quick").classList.toggle("hidden", !isOpen || !!v);
-  $("vt-endnote").textContent = !isOpen ? "이미 마감된 투표는 마감 시간을 바꿀 수 없어요." : v ? "게시 시각으로부터 최대 7일 안에서 바꿀 수 있어요." : "게시 후 최대 7일까지 정할 수 있어요. 마감 시간이 되면 자동으로 닫히고, 그 뒤에는 댓글만 남길 수 있어요.";
+  $("vt-endnote").textContent = !isOpen ? "이미 마감된 투표는 마감 시간을 바꿀 수 없어요." : v ? "원하는 미래 날짜와 시간으로 마감 시점을 변경할 수 있어요." : "원하는 날짜와 시간으로 마감 시점을 정할 수 있어요. 마감 시간이 되면 자동으로 닫히고, 그 뒤에는 댓글만 남길 수 있어요.";
   $("vt-mod").classList.remove("hidden");
 }
 const closeVoteModal = () => $("vt-mod").classList.add("hidden");
@@ -962,7 +962,7 @@ async function submitVoteForm(e) {
       if (!v || !canEditVote(v)) fail("수정 권한이 없어요.");
       if (v.closesAt > now && endMs !== Number(v.closesAt)) {
         if (endMs <= now) fail("마감 시간은 현재 시간보다 뒤로 설정해 주세요.");
-        if (endMs > Number(v.createdAt) + WEEK_MS) fail("마감 시간은 게시 후 7일을 넘길 수 없어요.");
+        
         f.closesAt = endMs;
       }
       b.disabled = true;
@@ -971,7 +971,7 @@ async function submitVoteForm(e) {
       showToast("투표를 수정했어요.");
     } else {
       if (endMs <= now) fail("마감 시간은 현재 시간보다 뒤로 설정해 주세요.");
-      if (endMs > now + WEEK_MS) fail("마감 시간은 최대 7일 뒤까지 설정할 수 있어요.");
+      
       b.disabled = true;
       b.textContent = "등록 중...";
       const payload = {
