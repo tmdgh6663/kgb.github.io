@@ -98,6 +98,10 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--g);font-weight:700}
 .rk{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:12px}
+.pgr{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.pgr span{font-size:13px;color:#46526f;min-width:120px;text-align:center}.pgr small{margin-left:4px}
+.pgb{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#f3f5fb;color:#0f1b3d;font:inherit;font-size:20px;font-weight:900;cursor:pointer;line-height:1}
+.pgb:disabled{opacity:.3;cursor:default}
 .wk{margin-top:12px}.wk-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.wk-h b{font-size:14px}
 .wk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .wk-c{border-radius:16px;padding:12px 6px;text-align:center;background:linear-gradient(120deg,#12224a,#1b2d5e)}
@@ -282,10 +286,12 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
     <div class="wc"><h3>🏅 팀 운동 출석 순위</h3><div id="rank"></div></div>
     <div class="wc"><h3>💪 팀원별 운동 현황 <small>개인 운동 + 팀 운동</small></h3>
       <div class="tw"><table><thead><tr><th>순위</th><th>팀원</th><th>횟수</th><th>총 시간</th><th>종류별</th></tr></thead><tbody id="o-body"></tbody></table></div>
+      <div id="o-pg"></div>
     </div>
     <div class="wc">
       <div class="row between"><div><h3 style="margin:0">월간 팀운동 참석률</h3><small id="mo-info"></small></div><select id="mo-sel" class="inp sm" style="width:auto"></select></div>
       <div class="ch" style="margin-top:10px"><canvas id="c-month"></canvas></div>
+      <div id="m-pg"></div>
     </div>
     <div class="wc"><h3>🗓️ 팀운동 출석표</h3>
       <div class="row between" style="margin-bottom:8px"><small id="mx-cap"></small><button class="chp lt hidden" id="mx-btn" data-act="dotsAll"></button></div>
@@ -440,7 +446,7 @@ function yearStart() { return `${new Date().getFullYear()}-01-01`; }
 function yearEnd() { return `${new Date().getFullYear()}-12-31`; }
 const state = {
   user:null, me:null, members:[], workouts:[], teamSessions:[], unsubs:[],
-  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), dotsAll:false, votes:[], votesLoaded:false, membersLoaded:false, cleanupRunForUid:"", weeklyTried:"", weeklyRetryAt:0, closeTimer:null, vTab:"open", vLimit:20, openVc:new Set(), openVs:new Set(), editVote:null, mEdit:false, mDraft:{}, mDel:new Set(), mSaving:false, lastId:null, timer:null
+  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), dotsAll:false, votes:[], votesLoaded:false, membersLoaded:false, cleanupRunForUid:"", weeklyTried:"", weeklyRetryAt:0, closeTimer:null, vTab:"open", vLimit:20, openVc:new Set(), openVs:new Set(), editVote:null, mEdit:false, mDraft:{}, mDel:new Set(), mSaving:false, pg:{ rank:0, ovr:0, chart:0 }, lastId:null, timer:null
 };
 const charts = {};
 
@@ -453,6 +459,9 @@ const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOStri
 const today = () => ymd(new Date());
 const cutoff = m => { const d = new Date(); d.setMonth(d.getMonth() - m); return ymd(d); };
 const withTimeout = (p, ms, fb) => Promise.race([p, new Promise(r => setTimeout(() => r(fb), ms))]);
+/* 댓글 작성자 표시: 예전 댓글에 붙어 있던 "(#12)"는 숨기고, 팀원 정보가 있으면 현재 이름을 사용 */
+const stripNo = a => String(a ?? "").replace(/\s*\(#\d+\)\s*$/, "");
+const authorOf = c => { const m = c.uid && state.members.find(x => uidOf(x) === c.uid); return m ? m.name : stripNo(c.author); };
 const av = n => `<span class="av">${esc(n)}</span>`;
 const ago = ts => { if (!ts) return ""; const s = (Date.now() - ts) / 1000; if (s < 60) return "방금 전"; if (s < 3600) return Math.floor(s / 60) + "분 전"; if (s < 86400) return Math.floor(s / 3600) + "시간 전"; return Math.floor(s / 86400) + "일 전"; };
 const showErr = t => { $("err").textContent = t; $("err").classList.remove("hidden"); };
@@ -687,7 +696,7 @@ function syncTeamCheckVisuals() {
 function openTeamModal() {
   $("tm-date").value = today(); $("tm-duration").value = 120; $("tm-note").value = "";
   $("tm-roster").innerHTML = state.members.length
-    ? state.members.map(m => `<label class="chk"><input type="checkbox" value="${esc(uidOf(m))}"><span><b style="color:#e86f00">#${esc(m.number)}</b> ${esc(m.name)} <small>${esc(m.position || "")}</small></span></label>`).join("")
+    ? state.members.map(m => `<label class="chk"><input type="checkbox" value="${esc(uidOf(m))}"><span><b>${esc(m.name)}</b> <small>${esc(m.position || "")}</small></span></label>`).join("")
     : '<div class="empty" style="grid-column:1/-1">등록된 팀원이 없어요.</div>';
   syncTeamCheckVisuals();
   $("tm-mod").classList.remove("hidden");
@@ -723,7 +732,7 @@ async function cheer(id) {
 async function comment(id, input) {
   const t = input.value.trim(); if (!t) return; input.value = "";
   try {
-    await updateDoc(doc(db, "kgb_workouts", id), { comments: arrayUnion({ uid: uidOf(state.me), author: `${state.me.name}(#${state.me.number})`, text: t, createdAt: Date.now() }) });
+    await updateDoc(doc(db, "kgb_workouts", id), { comments: arrayUnion({ uid: uidOf(state.me), author: state.me.name, text: t, createdAt: Date.now() }) });
   } catch (e) { input.value = t; showErr(`댓글 저장 실패 (${e.code || e.message})`); }
 }
 async function delComment(postId, idx) {
@@ -748,7 +757,7 @@ function showPhoto(id) {
 function card(p) {
   const me = uidOf(state.me), admin = isCurrentUserAdmin(), id = esc(p.id);
   const cs = p.cheers || [], cm = p.comments || [], ph = safePhoto(p.photoUrl), open = state.openCm.has(p.id);
-  const cmHtml = cm.length ? cm.map((c, i) => `<div class="cm-item"><div><b>${esc(c.author)}</b> ${esc(c.text)}</div>${admin || c.uid === me ? `<button type="button" class="lnk" data-act="delCm" data-id="${id}" data-idx="${i}">삭제</button>` : ""}</div>`).join("") : '<small>첫 댓글을 남겨보세요.</small>';
+  const cmHtml = cm.length ? cm.map((c, i) => `<div class="cm-item"><div><b>${esc(authorOf(c))}</b> ${esc(c.text)}</div>${admin || c.uid === me ? `<button type="button" class="lnk" data-act="delCm" data-id="${id}" data-idx="${i}">삭제</button>` : ""}</div>`).join("") : '<small>첫 댓글을 남겨보세요.</small>';
   return `<article id="post-${id}" class="wc">
   <div class="pc-top">${av(p.memberNumber)}<div class="pc-who"><b>${esc(p.memberName)}</b><small>${esc(ago(p.createdAt))} · ${esc(p.date)}</small></div><span class="tag">${esc(normalizeWorkoutType(p.type))}</span>${admin || p.uid === me ? `<button class="lnk" data-act="del" data-id="${id}">삭제</button>` : ""}</div>
   <div class="pc-body"><div class="pc-txt"><p>${esc(p.note)}</p><div class="meta">🕐 ${esc(p.duration)}분</div></div>${ph ? `<img class="thumb" src="${ph}" alt="운동 인증샷" data-act="photo" data-id="${id}">` : ""}</div>
@@ -951,7 +960,7 @@ function syncVoteBadge() {
   const n = state.votes.filter(v => !v.hidden && v.closesAt > now && !(v.responses && v.responses[me])).length;
   $("v-badge").classList.toggle("hidden", !state.me || n === 0);
 }
-const nameOf = (uid, r) => { const m = state.members.find(x => uidOf(x) === uid); return m ? `#${m.number} ${m.name}` : (r && r.n) || "(탈퇴)"; };
+const nameOf = (uid, r) => { const m = state.members.find(x => uidOf(x) === uid); return m ? m.name : (r && r.n) || "(탈퇴)"; };
 /* 일반 팀원이 "자기가 만든 투표"를 수정·삭제할 수 있게 할지 (false면 운영진만). 보안 규칙도 같이 맞춰야 해요. */
 const CREATOR_CAN_EDIT = true;
 const canEditVote = v => isCurrentUserAdmin() || (CREATOR_CAN_EDIT && v.createdBy === uidOf(state.me));
@@ -960,7 +969,7 @@ function voteCard(v) {
   const id = esc(v.id), me = uidOf(state.me), res = v.responses || {}, now = Date.now(), open = v.closesAt > now, mine = res[me] && res[me].c, left = v.closesAt - now;
   const by = { "참": [], "불": [], "미정": [] };
   Object.entries(res).forEach(([u, r]) => { if (r && by[r.c]) by[r.c].push(nameOf(u, r)); });
-  const none = state.members.filter(m => !res[uidOf(m)]).map(m => `#${m.number} ${m.name}`);
+  const none = state.members.filter(m => !res[uidOf(m)]).map(m => m.name);
   const answered = by["참"].length + by["불"].length + by["미정"].length, total = Math.max(state.members.length, answered) || 1;
   const cm = v.comments || [], admin = isCurrentUserAdmin(), vsOpen = state.openVs.has(v.id), cmOpen = state.openVc.has(v.id);
   const meta = [fmtDate(v.date) && `📅 ${esc(fmtDate(v.date))}`, v.time && `⏰ ${esc(v.time)}`, v.place && `📍 ${esc(v.place)}`].filter(Boolean).map(x => `<span>${x}</span>`).join("");
@@ -968,7 +977,7 @@ function voteCard(v) {
   const bar = VCH.map(([c, , , col]) => by[c].length ? `<i style="width:${by[c].length / total * 100}%;background:${col}"></i>` : "").join("");
   const lists = [...VCH.map(([c, , , col]) => `<div class="vlr"><b style="color:${col}">${c} ${by[c].length}명</b><div class="chips">${by[c].map(n => `<span class="chip2">${esc(n)}</span>`).join("") || "<small>-</small>"}</div></div>`),
     `<div class="vlr"><b style="color:#7a859f">미응답 ${none.length}명</b><div class="chips">${none.map(n => `<span class="chip2">${esc(n)}</span>`).join("") || "<small>-</small>"}</div></div>`].join("");
-  const cmHtml = cm.length ? cm.map((c, i) => `<div class="cm-item"><div><b>${esc(c.author)}</b> ${esc(c.text)}</div>${admin || c.uid === me ? `<button type="button" class="lnk" data-act="vdc" data-id="${id}" data-idx="${i}">삭제</button>` : ""}</div>`).join("") : "<small>첫 댓글을 남겨보세요.</small>";
+  const cmHtml = cm.length ? cm.map((c, i) => `<div class="cm-item"><div><b>${esc(authorOf(c))}</b> ${esc(c.text)}</div>${admin || c.uid === me ? `<button type="button" class="lnk" data-act="vdc" data-id="${id}" data-idx="${i}">삭제</button>` : ""}</div>`).join("") : "<small>첫 댓글을 남겨보세요.</small>";
   const status = open ? `<span class="vs ${left < 86400000 ? "soon" : ""}">🟢 진행 중 · ⏳ ${leftTxt(left)} 남음</span>` : '<span class="vs end">🔒 마감</span>';
   // 진행 중: 큰 투표 버튼 / 마감: 버튼 없이 결과만 (댓글만 가능)
   const action = open ? `<div class="vb">${btns}</div>`
@@ -1022,7 +1031,7 @@ async function castVote(id, c) {
 }
 async function voteComment(id, input) {
   const t = input.value.trim(); if (!t) return; input.value = "";
-  try { await updateDoc(doc(db, "kgb_votes", id), { comments: arrayUnion({ uid: uidOf(state.me), author: `${state.me.name}(#${state.me.number})`, text: t, createdAt: Date.now() }) }); }
+  try { await updateDoc(doc(db, "kgb_votes", id), { comments: arrayUnion({ uid: uidOf(state.me), author: state.me.name, text: t, createdAt: Date.now() }) }); }
   catch (e) { input.value = t; showErr(`댓글 저장 실패 (${e.code || e.message})`); }
 }
 async function delVoteComment(id, idx) {
@@ -1133,6 +1142,13 @@ async function deleteVote(id) {
 }
 
 /* ---------- 기록 / 통계 ---------- */
+const RANK_PER = 5, CHART_PER = 10;   // 랭킹은 한 페이지 5명, 그래프는 10명
+function clampPage(key, total, per) { const max = Math.max(0, Math.ceil(total / per) - 1); state.pg[key] = Math.min(Math.max(0, state.pg[key] || 0), max); return state.pg[key]; }
+function pagerHtml(key, page, total, per) {
+  const pages = Math.max(1, Math.ceil(total / per)); if (pages <= 1) return "";
+  const from = page * per + 1, to = Math.min(total, (page + 1) * per);
+  return `<div class="pgr"><button type="button" class="pgb" data-act="pg" data-k="${key}" data-d="-1" ${page <= 0 ? "disabled" : ""} aria-label="이전 페이지">‹</button><span><b>${from}–${to}위</b><small>${page + 1} / ${pages}</small></span><button type="button" class="pgb" data-act="pg" data-k="${key}" data-d="1" ${page >= pages - 1 ? "disabled" : ""} aria-label="다음 페이지">›</button></div>`;
+}
 function drawChart(key, id, cfg) { if (charts[key]) charts[key].destroy(); charts[key] = new Chart($(id), cfg); }
 const TICK = "#64748b", GRID = "#e8ecf5";
 const opt = (max, stacked) => ({ responsive: true, maintainAspectRatio: false,
@@ -1199,7 +1215,8 @@ function renderRecords() {
   const evAll = getTeamEvents("");
 
   // 출석 순위
-  $("rank").innerHTML = stats.length ? stats.map((s, i) => `<div class="rk ${i === 0 && events.length ? "first" : ""}"><span class="rn">${i === 0 && events.length ? "👑" : i + 1}</span>${av(s.number)}<b>${esc(s.name)}</b><span class="rc">${s.count}/${s.total}회</span><span class="rp">${s.rate}%</span></div>`).join("") : '<div class="empty">등록된 팀원이 없어요.</div>';
+  const rp = clampPage("rank", stats.length, RANK_PER), rs = stats.slice(rp * RANK_PER, (rp + 1) * RANK_PER);
+  $("rank").innerHTML = (stats.length ? rs.map((s, k) => { const i = rp * RANK_PER + k; return `<div class="rk ${i === 0 && events.length ? "first" : ""}"><span class="rn">${i === 0 && events.length ? "👑" : i + 1}</span>${av(s.number)}<b>${esc(s.name)}</b><span class="rc">${s.count}/${s.total}회</span><span class="rp">${s.rate}%</span></div>`; }).join("") : '<div class="empty">등록된 팀원이 없어요.</div>') + pagerHtml("rank", rp, stats.length, RANK_PER);
 
   // 전체 운동 현황
   const c = cutoff(months), personal = state.workouts.filter(w => w.type !== "팀운동" && w.date >= c), teamEv = getTeamEvents(c);
@@ -1207,13 +1224,15 @@ function renderRecords() {
     const uid = uidOf(m), mine = personal.filter(w => w.uid === uid), att = teamEv.filter(ev => ev.attendees.has(uid)), by = {};
     mine.forEach(w => { const type = normalizeWorkoutType(w.type); by[type] = (by[type] || 0) + 1; });
     if (att.length) by["팀운동"] = att.length;
-    return { label: `#${m.number} ${m.name}`, n: mine.length + att.length, min: mine.reduce((s, w) => s + num(w.duration), 0) + att.reduce((s, e) => s + num(e.duration), 0), by };
+    return { label: m.name, n: mine.length + att.length, min: mine.reduce((s, w) => s + num(w.duration), 0) + att.reduce((s, e) => s + num(e.duration), 0), by };
   }).sort((a, b) => b.n - a.n || b.min - a.min);
   const maxN = Math.max(1, ...rows.map(r => r.n)), maxM = Math.max(1, ...rows.map(r => r.min)), medal = ["🥇", "🥈", "🥉"];
-  $("o-body").innerHTML = rows.length ? rows.map((r, i) => `<tr><td>${r.n > 0 && i < 3 ? medal[i] : i + 1 + "위"}</td><td><b>${esc(r.label)}</b></td>
+  const op = clampPage("ovr", rows.length, RANK_PER), orows = rows.slice(op * RANK_PER, (op + 1) * RANK_PER);
+  $("o-body").innerHTML = rows.length ? orows.map((r, k) => { const i = op * RANK_PER + k; return `<tr><td>${r.n > 0 && i < 3 ? medal[i] : i + 1 + "위"}</td><td><b>${esc(r.label)}</b></td>
     <td><div class="mb"><span>${r.n}회</span><i><u style="width:${Math.round(r.n / maxN * 100)}%"></u></i></div></td>
     <td><div class="mb t"><span>${Math.floor(r.min / 60)}시간 ${r.min % 60}분</span><i><u style="width:${Math.round(r.min / maxM * 100)}%"></u></i></div></td>
-    <td>${Object.entries(r.by).map(([k, n]) => `${esc(k)} ${n}`).join(" · ") || "-"}</td></tr>`).join("") : '<tr><td colspan="5">등록된 팀원이 없어요.</td></tr>';
+    <td>${Object.entries(r.by).map(([k2, n]) => `${esc(k2)} ${n}`).join(" · ") || "-"}</td></tr>`; }).join("") : '<tr><td colspan="5">등록된 팀원이 없어요.</td></tr>';
+  $("o-pg").innerHTML = pagerHtml("ovr", op, rows.length, RANK_PER);
 
   const mlist = [...new Set([...evAll.map(e => e.date.slice(0, 7)), today().slice(0, 7)])].sort().reverse();
   const sel = $("mo-sel"), prev = sel.value, h = mlist.join();
@@ -1224,8 +1243,11 @@ function renderRecords() {
 function renderMonthly() {
   const mo = $("mo-sel").value || today().slice(0, 7), ev = getTeamEvents("").filter(e => e.date.startsWith(mo));
   $("mo-info").textContent = `${mo} 팀운동 ${ev.length}회 기준`;
-  const rates = state.members.map(m => ev.length ? Math.round(ev.filter(e => e.attendees.has(uidOf(m))).length / ev.length * 100) : 0);
-  drawChart("m", "c-month", { type: "bar", data: { labels: state.members.map(m => `#${m.number} ${m.name}`), datasets: [{ label: `${mo} 참석률 (%)`, data: rates, backgroundColor: "#ffb400", borderRadius: 8 }] }, options: opt(100, false) });
+  const list = state.members.map(m => ({ name: m.name, number: num(m.number), rate: ev.length ? Math.round(ev.filter(e => e.attendees.has(uidOf(m))).length / ev.length * 100) : 0 }))
+    .sort((a, b) => b.rate - a.rate || a.number - b.number);
+  const cp = clampPage("chart", list.length, CHART_PER), part = list.slice(cp * CHART_PER, (cp + 1) * CHART_PER);
+  drawChart("m", "c-month", { type: "bar", data: { labels: part.map(x => x.name), datasets: [{ label: `${mo} 참석률 (%)`, data: part.map(x => x.rate), backgroundColor: "#ffb400", borderRadius: 8 }] }, options: opt(100, false) });
+  $("m-pg").innerHTML = pagerHtml("chart", cp, list.length, CHART_PER);
 }
 function renderMatrix() {
   const all = getTeamEvents(""), btn = $("mx-btn");
@@ -1241,7 +1263,7 @@ function renderMatrix() {
   const rows = state.members.map(m => {
     const uid = uidOf(m), cnt = ev.filter(e => e.attendees.has(uid)).length;
     const warn = all.length >= 3 && last3.every(e => !e.attendees.has(uid));
-    return `<tr><td class="nm2"><b style="color:#e86f00">#${esc(m.number)}</b> ${esc(m.name)}</td>${ev.map(e => { const ok = e.attendees.has(uid); return `<td><span class="dt ${ok ? "on" : ""}" title="${esc(e.date)} ${ok ? "출석" : "결석"}"></span></td>`; }).join("")}<td class="sm2">${cnt}/${ev.length}${warn ? ' <span title="최근 3회 연속 결석">⚠️</span>' : ""}</td></tr>`;
+    return `<tr><td class="nm2"><b>${esc(m.name)}</b></td>${ev.map(e => { const ok = e.attendees.has(uid); return `<td><span class="dt ${ok ? "on" : ""}" title="${esc(e.date)} ${ok ? "출석" : "결석"}"></span></td>`; }).join("")}<td class="sm2">${cnt}/${ev.length}${warn ? ' <span title="최근 3회 연속 결석">⚠️</span>' : ""}</td></tr>`;
   }).join("");
   $("matrix").innerHTML = `<table class="dg"><thead><tr><th class="nm2">팀원</th>${head}<th>출석</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -1250,7 +1272,8 @@ function renderMatrix() {
 function syncFilterInputs() { $("f-q").value = state.q; $("f-from").value = state.from; $("f-to").value = state.to; }
 const acts = {
   login, redirect: redirectLogin, logout: confirmLogout,
-  tab: d => switchTab(d.v), period: d => { state.period = d.v; renderRecords(); },
+  tab: d => switchTab(d.v), period: d => { state.period = d.v; state.pg.rank = 0; state.pg.ovr = 0; renderRecords(); },
+  pg: d => { state.pg[d.k] = (state.pg[d.k] || 0) + Number(d.d); if (d.k === "chart") renderMonthly(); else renderRecords(); },
   ftype: d => { state.fType = d.v; renderFeed(); },
   frange: d => { const f = new Date(); f.setDate(f.getDate() - (Number(d.v) - 1)); state.from = ymd(f); state.to = today(); syncFilterInputs(); renderFeed(); },
   // 올해 필터는 날짜 범위만 초기화하고 키워드·운동 종류 조건은 유지합니다.
@@ -1284,7 +1307,7 @@ $("f-q").addEventListener("input", e => { state.q = e.target.value; renderFeed()
 $("f-from").addEventListener("change", e => { state.from = e.target.value; renderFeed(); });
 $("f-to").addEventListener("change", e => { state.to = e.target.value; renderFeed(); });
 $("filter-toggle").addEventListener("click", () => { const panel = document.querySelector(".feed-filter-sticky"); const expanded = !panel.classList.toggle("is-collapsed"); $("filter-toggle").setAttribute("aria-expanded", String(expanded)); });
-$("mo-sel").addEventListener("change", renderMonthly);
+$("mo-sel").addEventListener("change", () => { state.pg.chart = 0; renderMonthly(); });
 $("m-body").addEventListener("input", onMemberField);
 $("m-body").addEventListener("change", onMemberField);
 $("cf-yes").addEventListener("click", () => closeConfirm(true));
