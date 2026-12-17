@@ -814,7 +814,7 @@ function renderFeed() {
 }
 
 /* ---------- 푸시 알림 (앱을 닫아도 받기) ---------- */
-const PUSH_API = "kgb-push.tmdghcjswowl6663.workers.dev";   // ★ 1) Cloudflare Worker 주소로 바꾸세요
+const PUSH_API = "https://kgb-push.tmdghcjswowl6663.workers.dev";   // ★ 1) Cloudflare Worker 주소로 바꾸세요
 const VAPID_KEY = "BHrFVBYwXlqbjF4tnN-Tfs0IDzQySPKySp6u6vM377RstZ19iBcMKu7d_lvYwwLcvXEMLDB6sb0VLxTCrhpHjHc";                   // ★ 2) Firebase 콘솔 > 클라우드 메시징 > 웹 푸시 인증서 키로 바꾸세요
 const pushConfigured = () => !PUSH_API.includes("YOURNAME") && !VAPID_KEY.startsWith("여기에");
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
