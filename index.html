@@ -75,6 +75,8 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
 .frow{display:flex;gap:8px;align-items:center;margin-top:8px}.frow .inp{flex:1}
 .chp{border:1px solid rgba(255,255,255,.18);background:none;color:#c7d0ea;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,color .16s,box-shadow .16s}
 .chp.on{background:rgba(255,138,0,.2);border-color:#ff9a24;color:#ffd09a;box-shadow:0 0 0 1px rgba(255,154,36,.22),0 0 12px rgba(255,138,0,.28)}
+.thumb.ph-lazy{background:#e8ecf5}
+.fend{text-align:center;color:#8e9bbd;font-size:12px;padding:14px 0 6px}.fend .btn{width:auto;display:inline-block}
 .pc-top{display:flex;align-items:center;gap:10px}
 .pc-who{flex:1;min-width:0}.pc-who b{display:block;font-size:15px}
 .tag{background:var(--navy);color:#fff;border-radius:8px;padding:3px 11px;font-size:12px;font-weight:800}
@@ -230,6 +232,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
       <button class="btn alt" data-act="login" style="display:flex;align-items:center;justify-content:center;gap:10px">
         <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.22z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
         Google로 시작하기</button>
+      <button class="lnk" style="display:block;margin:12px auto 0" data-act="redirect">로그인이 안 되면: 리다이렉트 방식으로 시도</button>
     </div>
     <div id="g-onboard" class="hidden">
       <div class="row between"><small>연결됨: <span id="g-email"></span></small><button class="lnk" data-act="logout">다른 계정</button></div>
@@ -279,12 +282,13 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
         </div>
       </div>
       <div id="feed"></div>
+      <div id="feed-end" class="fend"></div>
     </div>
   </section>
 
   <!-- 팀 기록 -->
   <section id="v-records" class="pg hidden">
-    <div class="sec-h"><h2>팀 기록</h2><button class="btn sm" data-act="openTeamModal">+ 팀 운동 기록하기</button></div>
+    <div class="sec-h"><h2>팀 기록</h2><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm ghost" data-act="recRefresh" aria-label="새로고침" title="새로고침">↻</button><button class="btn sm" data-act="openTeamModal">+ 팀 운동 기록하기</button></div></div>
     <div class="wk" id="wk"></div>
     <div class="top2"><div class="trophy" id="top1"></div><div class="avgc" id="avg"></div></div>
     <div class="pills" id="p-btn"></div>
@@ -336,6 +340,8 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
     <small>위의 <b>편집</b> 버튼을 누르면 이름·등번호·포지션·운영진 권한을 고치고, 🗑 로 팀에서 제외할 수 있어요. 마지막에 저장 버튼 한 번으로 모두 반영돼요.</small>
     <div class="mbar" id="m-bar"></div>
     <div class="wc" style="margin-top:12px"><h3>👥 팀원 (<span id="m-cnt">0</span>명)</h3><div id="m-body"></div></div>
+    <div id="mig-card" class="wc hidden"><h3>📦 사진 분리 (1회만)</h3><small>예전 게시물에 들어 있는 사진을 별도 보관함으로 옮겨서 피드·기록 불러오기를 빠르게 해요. 사진은 사라지지 않아요. (슈퍼 관리자 전용)</small>
+      <button id="mig-btn" type="button" class="btn" style="margin-top:10px" data-act="migPhotos">사진 분리 시작</button><div id="mig-st" class="pn-help" style="margin-top:8px"></div></div>
   </section>
 
   <nav class="tabbar" aria-label="메인 메뉴">
@@ -432,7 +438,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, runTransaction, query, orderBy, limit, startAfter, where, getDocs, deleteField } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getMessaging, getToken, deleteToken, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";
 
 const firebaseConfig = {
@@ -462,8 +468,8 @@ const POSITIONS = ["PG","SG","SF","PF","C"];
 function yearStart() { return `${new Date().getFullYear()}-01-01`; }
 function yearEnd() { return `${new Date().getFullYear()}-12-31`; }
 const state = {
-  user:null, me:null, members:[], workouts:[], teamSessions:[], unsubs:[],
-  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), dotsAll:false, votes:[], votesLoaded:false, membersLoaded:false, cleanupRunForUid:"", weeklyTried:"", weeklyRetryAt:0, closeTimer:null, vTab:"open", vLimit:20, openVc:new Set(), openVs:new Set(), editVote:null, mEdit:false, mDraft:{}, mDel:new Set(), mSaving:false, pg:{ rank:0, ovr:0, chart:0 }, lastId:null, timer:null
+  user:null, me:null, members:[], unsubs:[],
+  type:"농구", photo:"", tab:"feed", period:"1M", fType:"ALL", q:"", from:yearStart(), to:yearEnd(), openCm:new Set(), dotsAll:false, votes:[], votesLoaded:false, membersLoaded:false, cleanupRunForUid:"", weeklyTried:"", weeklyRetryAt:0, closeTimer:null, vTab:"open", vLimit:20, openVc:new Set(), openVs:new Set(), editVote:null, mEdit:false, mDraft:{}, mDel:new Set(), mSaving:false, fm:new Map(), feedCursor:null, feedDone:false, feedLoading:false, feedReady:false, feedHold:false, feedGen:0, feedKey:"", unsubFeed:null, pinId:"", migrating:false, rec:{ workouts:[], sessions:[], wMonths:0, loadedAt:0, loading:false, stale:true, retryAt:0, err:"" }, pg:{ rank:0, ovr:0, chart:0 }, lastId:null, timer:null
 };
 const charts = {};
 
@@ -518,7 +524,7 @@ function gate(mode, msg = "") {
 function enterApp(member) {
   state.me = member;
   $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
-  syncProfile(); syncAdminUI(); handleDeepLink(); switchTab(state.tab); ensureWeekly(); syncPushToken();
+  syncProfile(); syncAdminUI(); handleDeepLink(); feedReset(); if (state.pinId) pinPost(state.pinId); switchTab(state.tab); ensureWeekly(); syncPushToken();
 }
 function switchTab(t) {
   if (t === "members" && !isCurrentUserAdmin()) t = "feed";
@@ -542,11 +548,11 @@ function renderAll() {
 
 /* ---------- 인증 ---------- */
 async function login() {
-  try { await signInWithPopup(auth, provider); }
+  try { await setPersistence(auth, browserLocalPersistence); await signInWithPopup(auth, provider); }
   catch (e) {
     const c = e.code || "unknown";
     if (c === "auth/unauthorized-domain") gate("login", `현재 도메인(${location.hostname})이 Firebase 승인 도메인에 없어요. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 추가해 주세요.`);
-    else if (c === "auth/popup-blocked") gate("login", "팝업이 차단됐어요. 설정 → 앱 → Safari에서 '팝업 차단'을 끄고 다시 눌러 주세요.");
+    else if (c === "auth/popup-blocked") redirectLogin();
     else if (c !== "auth/popup-closed-by-user" && c !== "auth/cancelled-popup-request") gate("login", `Google 로그인 오류 (${c})`);
   }
 }
@@ -595,22 +601,24 @@ function subscribe() {
     const m = `데이터를 불러오지 못했어요 (${e.code || e.message}). Firestore 데이터베이스와 보안 규칙을 확인해 주세요.`;
     if (state.me) showErr(m); else gate("login", m);
   };
-  const watch = (name, key, sorter) => onSnapshot(collection(db, name), s => {
-    state[key] = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(sorter);
-    if (key === "members") state.membersLoaded = true;
-    hideErr(); renderAll();
-  }, bad);
   state.unsubs = [
-    watch("kgb_members", "members", (a, b) => (a.number ?? 999) - (b.number ?? 999)),
-    watch("kgb_workouts", "workouts", (a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
-    watch("kgb_team_sessions", "teamSessions", (a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.createdAt || 0) - (a.createdAt || 0)),
+    onSnapshot(collection(db, "kgb_members"), s => {
+      state.members = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
+      state.membersLoaded = true; hideErr(); renderAll();
+    }, bad),
     onSnapshot(collection(db, "kgb_votes"), s => {
       state.votes = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.votesLoaded = true; hideErr(); renderAll(); ensureWeekly();
     }, bad)
   ];
 }
-function unsubscribe() { state.unsubs.forEach(f => f()); state.unsubs = []; state.members = []; state.workouts = []; state.teamSessions = []; state.votes = []; state.votesLoaded = false; state.membersLoaded = false; state.cleanupRunForUid = ""; state.weeklyTried = ""; state.weeklyRetryAt = 0; state.mEdit = false; state.mDraft = {}; state.mDel = new Set(); }
+function unsubscribe() {
+  state.unsubs.forEach(f => f()); state.unsubs = []; feedStop();
+  state.members = []; state.votes = []; state.votesLoaded = false; state.membersLoaded = false; state.cleanupRunForUid = ""; state.weeklyTried = ""; state.weeklyRetryAt = 0;
+  state.mEdit = false; state.mDraft = {}; state.mDel = new Set();
+  state.fm = new Map(); state.feedCursor = null; state.feedDone = false; state.feedLoading = false; state.feedReady = false; state.feedGen++;
+  state.rec = { workouts: [], sessions: [], wMonths: 0, loadedAt: 0, loading: false, stale: true, retryAt: 0, err: "" };
+}
 
 /* ---------- 관리자 로그인 시 3개월 지난 마감 투표 정리 ---------- */
 function threeCalendarMonthsBefore(timestamp) {
@@ -681,24 +689,29 @@ async function submitWorkout(e) {
   e.preventDefault();
   const b = $("wo-btn"); b.disabled = true; b.textContent = "등록 중...";
   const m = state.me, ref = doc(collection(db, "kgb_workouts"));
+  const hasPhoto = !!state.photo, photoData = state.photo;
   const post = { uid: uidOf(m), memberName: m.name, memberNumber: m.number, memberPosition: m.position,
     date: $("wo-date").value || today(), duration: num($("wo-duration").value) || 60, type: state.type,
-    note: $("wo-note").value.trim(), photoUrl: state.photo, cheers: [], comments: [], createdAt: Date.now() };
-  const p = setDoc(ref, post);
+    note: $("wo-note").value.trim(), hasPhoto, cheers: [], comments: [], createdAt: Date.now() };
+  // 사진은 게시물과 분리해서 저장 → 피드·기록을 불러올 때 사진까지 같이 내려받지 않아 빨라져요
+  const photoP = hasPhoto ? setDoc(doc(db, "kgb_photos", ref.id), { uid: uidOf(m), data: photoData, createdAt: post.createdAt }) : null;
+  const p = (async () => { if (photoP) await photoP; return setDoc(ref, post); })();
   try {
-    const r = await withTimeout(p, 8000, "T");
+    const r = await withTimeout(p, hasPhoto ? 15000 : 8000, "T");
     p.catch(err => showErr(`저장에 실패했어요 (${err.code || err.message}). 방금 기록이 사라질 수 있어요.`));
-    state.lastId = ref.id;
+    if (hasPhoto) photoCache.set(ref.id, photoData);
+    state.rec.stale = true; state.lastId = ref.id;
     $("ok-sum").textContent = `${post.date} · ${post.type} (${post.duration}분)` + (r === "T" ? " — 네트워크가 느려 서버 저장을 확인하는 중이에요." : " 기록이 등록되었어요.");
     $("wo-note").value = ""; clearPhoto();
     $("ok").classList.remove("hidden");
     state.timer = setTimeout(goPost, 1800);
   } catch (err) {
+    if (photoP) deleteDoc(doc(db, "kgb_photos", ref.id)).catch(() => {});
     showErr(`저장에 실패했어요 (${err.code || err.message}). 입력한 내용은 그대로 두었어요. Firestore 보안 규칙을 확인해 주세요.`);
   } finally { b.disabled = false; b.textContent = "등록하기"; }
 }
 function goPost() {
-  clearTimeout(state.timer); $("ok").classList.add("hidden"); state.fType = "ALL"; state.q = ""; state.from = yearStart(); state.to = yearEnd(); syncFilterInputs(); switchTab("feed");
+  clearTimeout(state.timer); $("ok").classList.add("hidden"); state.fType = "ALL"; state.q = ""; state.from = yearStart(); state.to = yearEnd(); syncFilterInputs(); onFeedFilterChange(); switchTab("feed");
   setTimeout(() => { const el = $("post-" + state.lastId); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("hl"); } }, 150);
 }
 
@@ -734,84 +747,189 @@ async function submitTeamSession(e) {
   try {
     const r = await withTimeout(setDoc(doc(collection(db, "kgb_team_sessions")), payload), 8000, "T");
     if (r === "T") throw { message: "네트워크가 느려 저장이 지연되고 있어요." };
-    closeTeamModal(); showToast(`${date} 팀운동 출석(${attendees.length}명)이 기록되었어요.`); renderRecords();
+    closeTeamModal(); showToast(`${date} 팀운동 출석(${attendees.length}명)이 기록되었어요.`); state.rec.stale = true; renderRecords();
   } catch (err) { showErr(`팀 운동 기록 저장 실패 (${err.code || err.message})`); }
   finally { b.disabled = false; b.textContent = "출석 기록 저장"; }
 }
 
 /* ---------- 피드 ---------- */
+const photoCache = new Map(), photoWait = new Map();
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+function loadPhoto(id) {   // 사진은 보일 때만 1건씩 읽어 와요 (한 번 읽으면 기억)
+  if (photoCache.has(id)) return Promise.resolve(photoCache.get(id));
+  if (photoWait.has(id)) return photoWait.get(id);
+  const pr = getDoc(doc(db, "kgb_photos", id)).then(s => { const u = s.exists() ? safePhoto(s.data().data) : ""; photoCache.set(id, u); return u; })
+    .catch(() => "").finally(() => photoWait.delete(id));
+  photoWait.set(id, pr); return pr;
+}
+function hydratePhotos() {
+  document.querySelectorAll("#feed img[data-lazy]").forEach(img => {
+    loadPhoto(img.dataset.lazy).then(u => { if (u) { img.src = u; img.classList.remove("ph-lazy"); } else img.remove(); });
+  });
+}
+function patchPost(id, f) { const p = state.fm.get(id); if (!p) return; state.fm.set(id, typeof f === "function" ? f(p) : { ...p, ...f }); renderFeedIfVisible(); }
 async function cheer(id) {
-  const p = state.workouts.find(w => w.id === id), u = uidOf(state.me); if (!p) return;
-  const on = (p.cheers || []).includes(u);
+  const p = state.fm.get(id), u = uidOf(state.me); if (!p) return;
+  const cur = p.cheers || [], on = cur.includes(u), next = on ? cur.filter(x => x !== u) : [...cur, u];
+  patchPost(id, { cheers: next });   // 눌렀을 때 바로 반영 (실패하면 되돌림)
   try { await updateDoc(doc(db, "kgb_workouts", id), { cheers: on ? arrayRemove(u) : arrayUnion(u) }); }
-  catch (e) { showErr(`응원 저장 실패 (${e.code || e.message})`); }
+  catch (e) { patchPost(id, { cheers: cur }); showErr(`응원 저장 실패 (${e.code || e.message})`); }
 }
 async function comment(id, input) {
   const t = input.value.trim(); if (!t) return; input.value = "";
+  const c = { uid: uidOf(state.me), author: state.me.name, text: t, createdAt: Date.now() };
   try {
-    await updateDoc(doc(db, "kgb_workouts", id), { comments: arrayUnion({ uid: uidOf(state.me), author: state.me.name, text: t, createdAt: Date.now() }) });
+    await updateDoc(doc(db, "kgb_workouts", id), { comments: arrayUnion(c) });
+    patchPost(id, p => (p.comments || []).some(x => x.uid === c.uid && x.createdAt === c.createdAt) ? p : { ...p, comments: [...(p.comments || []), c] });
     callNotify({ type: "comment", postId: id });   // 글쓴이에게 푸시 알림
   } catch (e) { input.value = t; showErr(`댓글 저장 실패 (${e.code || e.message})`); }
 }
 async function delComment(postId, idx) {
-  const p = state.workouts.find(w => w.id === postId);
+  const p = state.fm.get(postId);
   if (!p || !Array.isArray(p.comments)) return;
   const target = p.comments[idx];
   if (!target || !(isCurrentUserAdmin() || target.uid === uidOf(state.me))) return;
   if (!(await askConfirm({ title: "댓글을 삭제할까요?", ok: "삭제", danger: true, icon: "🗑️" }))) return;
-  try { await updateDoc(doc(db, "kgb_workouts", postId), { comments: p.comments.filter((_, i) => i !== idx) }); }
+  try { await updateDoc(doc(db, "kgb_workouts", postId), { comments: p.comments.filter((_, i) => i !== idx) }); patchPost(postId, q => ({ ...q, comments: (q.comments || []).filter(x => !(x.uid === target.uid && x.createdAt === target.createdAt)) })); }
   catch (e) { showErr(`댓글 삭제 실패 (${e.code || e.message})`); }
 }
 async function delPost(id) {
-  const p = state.workouts.find(w => w.id === id);
+  const p = state.fm.get(id);
   if (!p || !(isCurrentUserAdmin() || p.uid === uidOf(state.me))) return;
   if (!(await askConfirm({ title: "운동 기록을 삭제할까요?", ok: "삭제", danger: true, icon: "🗑️" }))) return;
-  try { await deleteDoc(doc(db, "kgb_workouts", id)); } catch (e) { showErr(`삭제 실패 (${e.code || e.message})`); }
+  try {
+    await deleteDoc(doc(db, "kgb_workouts", id));
+    if (p.hasPhoto) deleteDoc(doc(db, "kgb_photos", id)).catch(() => {});
+    state.fm.delete(id); photoCache.delete(id); state.rec.stale = true; renderFeedIfVisible();
+  } catch (e) { showErr(`삭제 실패 (${e.code || e.message})`); }
 }
 function showPhoto(id) {
-  const p = state.workouts.find(w => w.id === id), u = p && safePhoto(p.photoUrl);
+  const p = state.fm.get(id); if (!p) return;
+  const u = safePhoto(p.photoUrl) || photoCache.get(id);
   if (u) { $("pm-img").src = u; $("pm").classList.remove("hidden"); }
+  else if (p.hasPhoto) loadPhoto(id).then(x => { if (x) { $("pm-img").src = x; $("pm").classList.remove("hidden"); } });
 }
 function card(p) {
   const me = uidOf(state.me), admin = isCurrentUserAdmin(), id = esc(p.id);
-  const cs = p.cheers || [], cm = p.comments || [], ph = safePhoto(p.photoUrl), open = state.openCm.has(p.id);
+  const cs = p.cheers || [], cm = p.comments || [], ph = safePhoto(p.photoUrl) || (p.hasPhoto ? photoCache.get(p.id) || "" : ""), open = state.openCm.has(p.id);
   const cmHtml = cm.length ? cm.map((c, i) => `<div class="cm-item"><div><b>${esc(authorOf(c))}</b> ${esc(c.text)}</div>${admin || c.uid === me ? `<button type="button" class="lnk" data-act="delCm" data-id="${id}" data-idx="${i}">삭제</button>` : ""}</div>`).join("") : '<small>첫 댓글을 남겨보세요.</small>';
   return `<article id="post-${id}" class="wc">
   <div class="pc-top">${av(p.memberNumber)}<div class="pc-who"><b>${esc(p.memberName)}</b><small>${esc(ago(p.createdAt))} · ${esc(p.date)}</small></div><span class="tag">${esc(normalizeWorkoutType(p.type))}</span>${admin || p.uid === me ? `<button class="lnk" data-act="del" data-id="${id}">삭제</button>` : ""}</div>
-  <div class="pc-body"><div class="pc-txt"><p>${esc(p.note)}</p><div class="meta">🕐 ${esc(p.duration)}분</div></div>${ph ? `<img class="thumb" src="${ph}" alt="운동 인증샷" data-act="photo" data-id="${id}">` : ""}</div>
+  <div class="pc-body"><div class="pc-txt"><p>${esc(p.note)}</p><div class="meta">🕐 ${esc(p.duration)}분</div></div>${ph ? `<img class="thumb" src="${ph}" alt="운동 인증샷" data-act="photo" data-id="${id}">` : (p.hasPhoto && !photoCache.has(p.id) ? `<img class="thumb ph-lazy" src="${BLANK}" alt="사진 불러오는 중" data-lazy="${id}" data-act="photo" data-id="${id}">` : "")}</div>
   <button class="cheer ${cs.includes(me) ? "on" : ""}" data-act="cheer" data-id="${id}">💪 응원하기 (${cs.length})</button>
   <button class="cm-tog" data-act="toggleCm" data-id="${id}"><span>💬 댓글 ${cm.length}개</span><span>${open ? "⌃" : "›"}</span></button>
   <div class="cm ${open ? "" : "hidden"}">${cmHtml}<form data-id="${id}"><input id="ci-${id}" class="inp sm" placeholder="응원 댓글 입력..." maxlength="200"><button class="btn sm">등록</button></form></div></article>`;
 }
+/* ---------- 피드: 처음엔 최신 10개만, 스크롤하면 10개씩 더 ---------- */
+const FEED_PAGE = 10, FEED_SCAN = 30, FEED_SCAN_CAP = 90;   // 일반 10개씩 / 검색 중 30개씩 훑기 / 한 번에 최대 90개까지
+const startOfYearMs = () => new Date(new Date().getFullYear(), 0, 1).getTime();
+const isDefaultRange = () => state.from === yearStart() && state.to === yearEnd();
+const feedTerms = () => state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+const clientFiltered = () => state.fType !== "ALL" || feedTerms().length > 0;
+const feedKey = () => (isDefaultRange() ? "Y" : `D${state.from}~${state.to}`) + (clientFiltered() ? ":scan" : ":plain");
+function feedBase() {   // 단일 필드 정렬만 써서 Firestore 색인(인덱스) 설정이 필요 없어요
+  const c = collection(db, "kgb_workouts");
+  if (isDefaultRange()) return [c, where("createdAt", ">=", startOfYearMs()), orderBy("createdAt", "desc")];
+  let lo = state.from, hi = state.to; if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
+  const cons = []; if (lo) cons.push(where("date", ">=", lo)); if (hi) cons.push(where("date", "<=", hi));
+  return [c, ...cons, orderBy("date", "desc")];
+}
+function matchPost(w) {
+  let lo = state.from, hi = state.to; if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
+  const hay = [w.note, w.memberName].join(" ").toLowerCase();   // 키워드는 게시글 본문과 작성자 이름만 검색
+  return w.type !== "팀운동" && (state.fType === "ALL" || normalizeWorkoutType(w.type) === state.fType)
+    && (isDefaultRange() || ((!lo || w.date >= lo) && (!hi || w.date <= hi))) && feedTerms().every(t => hay.includes(t));
+}
+function feedArray() {
+  const dateMode = !isDefaultRange();
+  return [...state.fm.values()].sort((a, b) => dateMode ? (String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0)) : (b.createdAt || 0) - (a.createdAt || 0));
+}
+function feedStop() { if (state.unsubFeed) { state.unsubFeed(); state.unsubFeed = null; } }
+const renderFeedIfVisible = () => { if (state.tab === "feed") renderFeed(); };
+function feedReset() {   // 조건이 바뀌었거나 처음 들어올 때: 처음부터 다시
+  feedStop(); state.feedGen++; state.fm = new Map(); state.feedCursor = null; state.feedDone = false; state.feedLoading = false; state.feedReady = false; state.feedHold = false; state.feedKey = feedKey();
+  if (!state.me) return;
+  if (!clientFiltered() && isDefaultRange()) feedLive(); else loadMore(true);
+  renderFeedIfVisible();
+}
+function feedLive() {   // 최신 10개만 실시간으로 지켜봐요 (새 글·응원·댓글이 바로 보임)
+  const gen = state.feedGen;
+  state.unsubFeed = onSnapshot(query(...feedBase(), limit(FEED_PAGE)), snap => {
+    if (gen !== state.feedGen) return;
+    const docs = snap.docs, winMin = docs.length ? Number(docs[docs.length - 1].data().createdAt) || 0 : 0;
+    snap.docChanges().forEach(ch => {
+      const d = { id: ch.doc.id, ...ch.doc.data() };
+      if (ch.type === "removed") { if (docs.length < FEED_PAGE || (Number(d.createdAt) || 0) >= winMin) state.fm.delete(d.id); }   // 새 글에 밀려 창 밖으로 나간 글은 유지, 진짜 삭제만 제거
+      else state.fm.set(d.id, d);
+    });
+    if (!state.feedReady) { state.feedReady = true; state.feedCursor = docs[docs.length - 1] || null; state.feedDone = docs.length < FEED_PAGE; }
+    hideErr(); renderFeedIfVisible();
+  }, e => showErr(`피드를 불러오지 못했어요 (${e.code || e.message})`));
+}
+async function loadMore(first = false) {
+  if (state.feedLoading || state.feedDone || !state.me) return;
+  if (state.unsubFeed && !state.feedReady) return;   // 실시간 첫 묶음이 도착하기 전에는 대기
+  const gen = state.feedGen, scan = clientFiltered(), size = scan ? FEED_SCAN : FEED_PAGE;
+  state.feedLoading = true; state.feedHold = false; renderFeedEnd();
+  let added = 0, scanned = 0;
+  try {
+    while (true) {
+      const snap = await getDocs(query(...feedBase(), ...(state.feedCursor ? [startAfter(state.feedCursor)] : []), limit(size)));
+      if (gen !== state.feedGen) return;   // 그 사이 조건이 바뀌었으면 결과를 버려요
+      snap.docs.forEach(d => { const o = { id: d.id, ...d.data() }; if (!state.fm.has(o.id)) { state.fm.set(o.id, o); if (matchPost(o)) added++; } });
+      scanned += snap.docs.length;
+      if (snap.docs.length) state.feedCursor = snap.docs[snap.docs.length - 1];
+      if (snap.docs.length < size) { state.feedDone = true; break; }
+      if (!scan || added >= FEED_PAGE) break;
+      if (scanned >= FEED_SCAN_CAP) { state.feedHold = true; break; }   // 너무 많이 읽지 않도록 잠깐 멈추고 버튼으로 이어가기
+    }
+  } catch (e) { if (gen === state.feedGen) showErr(`피드를 불러오지 못했어요 (${e.code || e.message})`); }
+  finally { if (gen === state.feedGen) { state.feedLoading = false; state.feedReady = true; renderFeedIfVisible(); } }
+}
+function feedAuto() { if (state.tab === "feed" && state.me && state.feedReady && !state.feedLoading && !state.feedDone && !state.feedHold) loadMore(); }
+function onFeedFilterChange() {
+  if (feedKey() !== state.feedKey) feedReset();
+  else { state.feedHold = false; renderFeedIfVisible(); }
+}
+let feedIO = null, qTimer = null;
+function setupFeedObserver() {   // 바닥 240px 앞에서 미리 다음 10개를 가져와요 (하단 탭바에 가려지지 않게 여유)
+  if (feedIO || !("IntersectionObserver" in window)) return;
+  feedIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) feedAuto(); }, { rootMargin: "0px 0px 240px 0px" });
+  feedIO.observe($("feed-end"));
+}
+async function pinPost(id) {   // 알림으로 들어온 글이 아직 불러오지 않은 범위에 있으면 그 글만 따로 가져오기
+  state.pinId = "";
+  try { if (!state.fm.has(id)) { const s = await getDoc(doc(db, "kgb_workouts", id)); if (s.exists()) { state.fm.set(id, { id, ...s.data() }); renderFeedIfVisible(); } } } catch {}
+}
+function renderFeedEnd() {
+  const el = $("feed-end"); if (!el) return;
+  if (state.feedLoading) el.textContent = "불러오는 중...";
+  else if (!state.feedReady) el.textContent = "";
+  else if (state.feedDone) el.textContent = state.fm.size ? "· 끝까지 다 봤어요 ·" : "";
+  else el.innerHTML = `<button type="button" class="btn ghost sm" data-act="feedmore">${clientFiltered() ? "더 찾아보기" : "더 보기"}</button>`;
+}
 function renderFeed() {
   document.querySelectorAll('[data-act="ftype"]').forEach(b => b.classList.toggle("on", b.dataset.v === state.fType));
-  const ft = state.fType, terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let lo = state.from, hi = state.to; if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
-  const defaultRange = lo === yearStart() && hi === yearEnd();
-  const rangeButtons = document.querySelectorAll('[data-act="frange"], [data-act="freset"]');
-  rangeButtons.forEach(b => {
+  const defaultRange = isDefaultRange();
+  document.querySelectorAll('[data-act="frange"], [data-act="freset"]').forEach(b => {
     let active = false;
     if (b.dataset.act === "freset") active = defaultRange;
-    else {
-      const days = Number(b.dataset.v), end = today(), startDate = new Date();
-      startDate.setDate(startDate.getDate() - (days - 1));
-      active = lo === ymd(startDate) && hi === end;
-    }
-    b.classList.toggle("on", active);
-    b.setAttribute("aria-pressed", String(active));
+    else { const days = Number(b.dataset.v), startDate = new Date(); startDate.setDate(startDate.getDate() - (days - 1)); active = lo === ymd(startDate) && hi === today(); }
+    b.classList.toggle("on", active); b.setAttribute("aria-pressed", String(active));
   });
-  // 키워드는 게시글 본문과 작성자 이름만 대상으로 검색합니다. 댓글·등번호·운동 종류·날짜는 제외합니다.
-  const hay = w => [w.note, w.memberName].join(" ").toLowerCase();
-  const list = state.workouts.filter(w => w.type !== "팀운동" && (ft === "ALL" || normalizeWorkoutType(w.type) === ft)
-    && (!lo || w.date >= lo) && (!hi || w.date <= hi) && terms.every(t => hay(w).includes(t)));
-  const filtered = ft !== "ALL" || terms.length || (!defaultRange && (lo || hi));
-  $("f-count").textContent = filtered ? `검색 결과 ${list.length}건` : `전체 ${list.length}건`;
+  const list = feedArray().filter(matchPost), filtered = clientFiltered() || !defaultRange;
+  $("f-count").textContent = `${filtered ? "검색 결과 " : ""}${list.length}건${state.feedDone ? "" : "+"}`;
   const box = $("feed"), drafts = {};
   box.querySelectorAll('input[id^="ci-"]').forEach(i => { if (i.value) drafts[i.id] = i.value; });
   const act = document.activeElement && document.activeElement.id;
-  box.innerHTML = list.length ? list.map(card).join("") : '<div class="empty">' + (filtered ? "조건에 맞는 기록이 없어요.<br>검색어나 날짜를 바꿔 보세요." : "등록된 개인 운동 인증이 없어요.<br>인증 탭에서 첫 기록을 남겨보세요!") + '</div>';
+  box.innerHTML = !state.feedReady ? '<div class="empty">피드를 불러오는 중...</div>'
+    : list.length ? list.map(card).join("")
+    : '<div class="empty">' + (filtered ? (state.feedDone ? "조건에 맞는 기록이 없어요.<br>검색어나 날짜를 바꿔 보세요." : "아직 조건에 맞는 글을 못 찾았어요.<br>아래 '더 찾아보기'를 눌러 계속 찾아보세요.") : "등록된 개인 운동 인증이 없어요.<br>인증 탭에서 첫 기록을 남겨보세요!") + '</div>';
   for (const k in drafts) { const el = $(k); if (el) el.value = drafts[k]; }
   if (act && act.startsWith("ci-")) { const el = $(act); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+  renderFeedEnd(); hydratePhotos();
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => { const e = $("feed-end"); if (e && e.getBoundingClientRect && e.getBoundingClientRect().top < innerHeight + 240) feedAuto(); });   // 화면이 비어 있으면 바로 이어서 채우기
 }
 
 /* ---------- 푸시 알림 (앱을 닫아도 받기) ---------- */
@@ -887,12 +1005,12 @@ function handleDeepLink() {
   const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
   if (h === "votes") state.tab = "votes";
   else if (h.startsWith("feed:")) {
-    const id = h.slice(5); state.tab = "feed"; state.openCm.add(id); state.fType = "ALL"; state.q = ""; state.from = yearStart(); state.to = yearEnd(); syncFilterInputs();
+    const id = h.slice(5); state.pinId = id; state.tab = "feed"; state.openCm.add(id); state.fType = "ALL"; state.q = ""; state.from = yearStart(); state.to = yearEnd(); syncFilterInputs();
     setTimeout(() => { const el = $("post-" + id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("hl"); } }, 700);
   }
   try { history.replaceState(null, "", location.pathname + location.search); } catch {}
 }
-if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.go !== undefined && state.me) { if (e.data.go) { location.hash = "#" + e.data.go; handleDeepLink(); } switchTab(state.tab); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.go !== undefined && state.me) { if (e.data.go) { location.hash = "#" + e.data.go; handleDeepLink(); onFeedFilterChange(); if (state.pinId) pinPost(state.pinId); } switchTab(state.tab); } });
 
 /* ---------- 확인 팝업 (브라우저 기본 confirm 대신 사용) ---------- */
 let cfResolve = null;
@@ -958,6 +1076,7 @@ function memberEditRow(m) {
 function renderMembersAdmin() {
   if (!isCurrentUserAdmin()) return;
   $("m-cnt").textContent = state.members.length;
+  $("mig-card").classList.toggle("hidden", !iAmSuper());
   renderMembersBar();
   const act = document.activeElement && document.activeElement.id, list = memberOrder();
   $("m-body").innerHTML = list.length ? list.map(m => state.mEdit ? memberEditRow(m) : memberViewRow(m)).join("") : '<div class="empty">등록된 팀원이 없어요.</div>';
@@ -1012,6 +1131,34 @@ async function saveMembersAll() {
   });
   if (!failN) { exitMembersEdit(); showToast(`저장했어요 · 수정 ${okEdits.length}명, 제외 ${okDels.length}명`); }
   else { renderMembersAdmin(); showErr(`${okN}건 저장, ${failN}건 실패했어요 (${firstErr}). 실패한 항목은 그대로 남겨 뒀어요.`); }
+}
+
+/* ---------- 예전 게시물 사진을 별도 보관함으로 옮기기 (슈퍼 관리자, 1회) ---------- */
+async function migratePhotos() {
+  if (!iAmSuper() || state.migrating) return;
+  const st = $("mig-st"), btn = $("mig-btn"); state.migrating = true; btn.disabled = true;
+  try {
+    st.textContent = "사진이 들어 있는 게시물을 찾는 중...";
+    const snap = await getDocs(query(collection(db, "kgb_workouts"), where("photoUrl", "!=", "")));
+    const targets = snap.docs.filter(d => safePhoto(d.data().photoUrl));
+    if (!targets.length) { st.textContent = "옮길 사진이 없어요. 이미 모두 분리되어 있어요 ✅"; return; }
+    if (!(await askConfirm({ title: `사진 ${targets.length}장을 분리할까요?`, msg: "사진은 별도 보관함에 먼저 복사된 뒤 게시물에서 분리돼요. 끝날 때까지 이 화면을 닫지 마세요.", ok: "시작", icon: "📦" }))) { st.textContent = ""; return; }
+    let done = 0, fail = 0;
+    for (let i = 0; i < targets.length; i += 4) {
+      await Promise.all(targets.slice(i, i + 4).map(async d => {
+        const w = d.data();
+        try {
+          await setDoc(doc(db, "kgb_photos", d.id), { uid: w.uid || "", data: w.photoUrl, createdAt: w.createdAt || Date.now() });
+          await updateDoc(doc(db, "kgb_workouts", d.id), { photoUrl: deleteField(), hasPhoto: true });   // 복사에 성공한 뒤에만 원본에서 제거
+          done++;
+        } catch (e) { fail++; console.warn("사진 분리 실패:", d.id, e); }
+      }));
+      st.textContent = `진행 중... ${done + fail} / ${targets.length}장 (실패 ${fail})`;
+    }
+    st.textContent = `완료: ${done}장 분리${fail ? `, 실패 ${fail}장 (다시 누르면 실패한 것만 이어서 해요)` : ""} ✅`;
+    state.rec.stale = true; feedReset();
+  } catch (e) { st.textContent = `실패: ${e.code || e.message}`; }
+  finally { state.migrating = false; btn.disabled = false; }
 }
 
 /* ---------- 투표 ---------- */
@@ -1254,16 +1401,42 @@ const opt = (max, stacked) => ({ responsive: true, maintainAspectRatio: false,
   scales: { y: { beginAtZero: true, max, stacked, ticks: { color: TICK, precision: 0 }, grid: { color: GRID } }, x: { stacked, ticks: { color: "#334155" }, grid: { display: false } } },
   plugins: { legend: { labels: { color: "#334155", boxWidth: 12 } } } });
 
+const REC_TTL = 3 * 60 * 1000;   // 기록 탭 자료는 3분 동안 다시 읽지 않아요
+const RW = () => state.rec.workouts, RS = () => state.rec.sessions;
+const recFresh = months => { const r = state.rec; return !r.stale && Date.now() - r.loadedAt < REC_TTL && r.wMonths >= Math.max(1, months); };
+async function ensureRec(months) {   // 선택한 기간의 운동 기록만 + 최근 12개월 팀운동 출석만 읽기
+  const r = state.rec, need = Math.max(1, months);
+  if (r.loading || Date.now() < r.retryAt) return false;
+  if (recFresh(months)) return true;
+  r.loading = true; r.err = "";
+  try {
+    const [ws, ss] = await Promise.all([
+      getDocs(query(collection(db, "kgb_workouts"), where("date", ">=", cutoff(need)))),
+      getDocs(query(collection(db, "kgb_team_sessions"), where("date", ">=", cutoff(12))))
+    ]);
+    r.workouts = ws.docs.map(d => { const o = { id: d.id, ...d.data() }; delete o.photoUrl; return o; });   // 통계에는 사진이 필요 없어요
+    r.sessions = ss.docs.map(d => ({ id: d.id, ...d.data() }));
+    r.wMonths = need; r.loadedAt = Date.now(); r.stale = false;
+  } catch (e) { r.err = `기록을 불러오지 못했어요 (${e.code || e.message})`; r.retryAt = Date.now() + 30000; showErr(r.err); }
+  finally { r.loading = false; }
+  return !r.err;
+}
+function renderRecords() {
+  const months = (PERIODS.find(p => p[0] === state.period) || PERIODS[0])[2], r = state.rec;
+  if (recFresh(months)) { paintRecords(); return; }
+  if (!r.loadedAt) $("wk").innerHTML = '<div class="empty" style="color:#8e9bbd">기록을 불러오는 중...</div>'; else paintRecords();   // 이전 자료를 보여 주면서 새로 읽기
+  ensureRec(months).then(ok => { if (ok && state.tab === "records") paintRecords(); });
+}
 function getTeamEvents(from = "") {
   const byDate = new Map();
-  state.teamSessions.forEach(s => {
+  RS().forEach(s => {
     if (!s.date || (from && s.date < from)) return;
     const cur = byDate.get(s.date) || { date: s.date, attendees: new Set(), duration: num(s.duration) || 120, note: s.note };
     (Array.isArray(s.attendees) ? s.attendees : []).forEach(u => cur.attendees.add(u));
     if (num(s.duration) > 0) cur.duration = num(s.duration);
     byDate.set(s.date, cur);
   });
-  state.workouts.filter(w => w.type === "팀운동" && w.date && (!from || w.date >= from)).forEach(w => {
+  RW().filter(w => w.type === "팀운동" && w.date && (!from || w.date >= from)).forEach(w => {
     const cur = byDate.get(w.date) || { date: w.date, attendees: new Set(), duration: num(w.duration) || 120 };
     if (w.uid) cur.attendees.add(w.uid);
     byDate.set(w.date, cur);
@@ -1292,7 +1465,7 @@ function weekRange() {
 function renderWeek() {
   const { from, to, label } = weekRange(), uids = new Set(state.members.map(uidOf)), active = new Set();
   let count = 0, mins = 0;
-  state.workouts.filter(w => w.type !== "팀운동" && w.date >= from && w.date <= to && uids.has(w.uid)).forEach(w => { count++; mins += num(w.duration); active.add(w.uid); });
+  RW().filter(w => w.type !== "팀운동" && w.date >= from && w.date <= to && uids.has(w.uid)).forEach(w => { count++; mins += num(w.duration); active.add(w.uid); });
   getTeamEvents(from).filter(e => e.date <= to).forEach(e => [...e.attendees].filter(u => uids.has(u)).forEach(u => { count++; mins += num(e.duration); active.add(u); }));
   const time = mins >= 60 ? `${(mins / 60).toFixed(1).replace(/\.0$/, "")}<em>시간</em>` : `${mins}<em>분</em>`;
   $("wk").innerHTML = `<div class="wk-h"><b>📅 이번 주 팀 현황</b><small>${label}</small></div>
@@ -1300,7 +1473,7 @@ function renderWeek() {
     <div class="wk-c"><small>👥 참여 팀원</small><div class="v">${active.size}<em>/ ${uids.size}명</em></div></div>
     <div class="wk-c"><small>⏱️ 총 운동 시간</small><div class="v">${time}</div></div></div>`;
 }
-function renderRecords() {
+function paintRecords() {
   const cur = PERIODS.find(p => p[0] === state.period) || PERIODS[0], months = cur[2];
   $("p-btn").innerHTML = PERIODS.map(([k, l]) => `<button class="pill ${k === state.period ? "on" : ""}" data-act="period" data-v="${k}">${l}</button>`).join("");
 
@@ -1318,7 +1491,7 @@ function renderRecords() {
   $("rank").innerHTML = (stats.length ? rs.map((s, k) => { const i = rp * RANK_PER + k; return `<div class="rk ${i === 0 && events.length ? "first" : ""}"><span class="rn">${i === 0 && events.length ? "👑" : i + 1}</span>${av(s.number)}<b>${esc(s.name)}</b><span class="rc">${s.count}/${s.total}회</span><span class="rp">${s.rate}%</span></div>`; }).join("") : '<div class="empty">등록된 팀원이 없어요.</div>') + pagerHtml("rank", rp, stats.length, RANK_PER);
 
   // 전체 운동 현황
-  const c = cutoff(months), personal = state.workouts.filter(w => w.type !== "팀운동" && w.date >= c), teamEv = getTeamEvents(c);
+  const c = cutoff(months), personal = RW().filter(w => w.type !== "팀운동" && w.date >= c), teamEv = getTeamEvents(c);
   const rows = state.members.map(m => {
     const uid = uidOf(m), mine = personal.filter(w => w.uid === uid), att = teamEv.filter(ev => ev.attendees.has(uid)), by = {};
     mine.forEach(w => { const type = normalizeWorkoutType(w.type); by[type] = (by[type] || 0) + 1; });
@@ -1373,10 +1546,11 @@ const acts = {
   login, redirect: redirectLogin, logout: confirmLogout,
   tab: d => switchTab(d.v), period: d => { state.period = d.v; state.pg.rank = 0; state.pg.ovr = 0; renderRecords(); },
   pg: d => { state.pg[d.k] = (state.pg[d.k] || 0) + Number(d.d); if (d.k === "chart") renderMonthly(); else renderRecords(); },
-  ftype: d => { state.fType = d.v; renderFeed(); },
-  frange: d => { const f = new Date(); f.setDate(f.getDate() - (Number(d.v) - 1)); state.from = ymd(f); state.to = today(); syncFilterInputs(); renderFeed(); },
+  ftype: d => { state.fType = d.v; onFeedFilterChange(); },
+  feedmore: () => { state.feedHold = false; loadMore(); }, recRefresh: () => { state.rec.stale = true; state.rec.retryAt = 0; renderRecords(); }, migPhotos: migratePhotos,
+  frange: d => { const f = new Date(); f.setDate(f.getDate() - (Number(d.v) - 1)); state.from = ymd(f); state.to = today(); syncFilterInputs(); onFeedFilterChange(); },
   // 올해 필터는 날짜 범위만 초기화하고 키워드·운동 종류 조건은 유지합니다.
-  freset: () => { state.from = yearStart(); state.to = yearEnd(); syncFilterInputs(); renderFeed(); },
+  freset: () => { state.from = yearStart(); state.to = yearEnd(); syncFilterInputs(); onFeedFilterChange(); },
   dur: d => { $("wo-duration").value = d.v; }, type: d => selType(d.v),
   clearPhoto, goPost, closePhoto: () => $("pm").classList.add("hidden"),
   cheer: d => cheer(d.id), del: d => delPost(d.id), delCm: d => delComment(d.id, Number(d.idx)),
@@ -1403,9 +1577,9 @@ $("vt-title").addEventListener("input", () => { hideErr(); $("vt-error").classLi
 $("ob-form").addEventListener("submit", onboard);
 $("wo-form").addEventListener("submit", submitWorkout);
 $("wo-photo").addEventListener("change", pickPhoto);
-$("f-q").addEventListener("input", e => { state.q = e.target.value; renderFeed(); });
-$("f-from").addEventListener("change", e => { state.from = e.target.value; renderFeed(); });
-$("f-to").addEventListener("change", e => { state.to = e.target.value; renderFeed(); });
+$("f-q").addEventListener("input", e => { state.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(onFeedFilterChange, 300); });
+$("f-from").addEventListener("change", e => { state.from = e.target.value; onFeedFilterChange(); });
+$("f-to").addEventListener("change", e => { state.to = e.target.value; onFeedFilterChange(); });
 $("filter-toggle").addEventListener("click", () => { const panel = document.querySelector(".feed-filter-sticky"); const expanded = !panel.classList.toggle("is-collapsed"); $("filter-toggle").setAttribute("aria-expanded", String(expanded)); });
 $("mo-sel").addEventListener("change", () => { state.pg.chart = 0; renderMonthly(); });
 $("m-body").addEventListener("input", onMemberField);
@@ -1419,6 +1593,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("cf-mod
 $("wo-type").innerHTML = TYPES.map(([t, e]) => `<button type="button" class="tp" data-act="type" data-v="${t}">${e} ${t}</button>`).join("");
 $("wo-date").value = today(); syncFilterInputs(); selType("농구");
 if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|; wv\)/i.test(navigator.userAgent)) $("inapp").classList.remove("hidden");
+setupFeedObserver();
 gate("check");
 /* 1분마다: 남은 시간 갱신, 월요일 07:00이 지나면 새 정기운동 투표 생성 */
 setInterval(() => { if (!state.me) return; ensureWeekly(); syncVoteBadge(); const a = document.activeElement; if (state.tab === "votes" && !(a && /INPUT|TEXTAREA/.test(a.tagName))) renderVotes(); }, 60000);
