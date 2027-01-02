@@ -68,7 +68,7 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
 .adm-tag{background:rgba(255,196,0,.2);color:var(--y);border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:6px}
 .pills{display:flex;gap:8px;overflow-x:auto;padding:14px 0 12px}
 .pill{flex:none;border:0;border-radius:99px;padding:9px 18px;background:var(--navy2);color:#c7d0ea;font:inherit;font-weight:800;cursor:pointer}
-#f-pills>:first-child,#p-btn>:first-child,#v-pills>:first-child{margin-left:auto}#f-pills>:last-child,#p-btn>:last-child,#v-pills>:last-child{margin-right:auto}
+#f-pills>:first-child,#p-btn>:first-child,#v-pills>:first-child,#t-modes>:first-child{margin-left:auto}#f-pills>:last-child,#p-btn>:last-child,#v-pills>:last-child,#t-modes>:last-child{margin-right:auto}
 .pill.on{background:linear-gradient(135deg,#ffc400,#ff9d00);color:#10203f}
 .sbox{position:relative}.sbox>span{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
 .sbox .inp{padding-left:38px}
@@ -76,6 +76,13 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
 .chp{border:1px solid rgba(255,255,255,.18);background:none;color:#c7d0ea;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,color .16s,box-shadow .16s}
 .chp.on{background:rgba(255,138,0,.2);border-color:#ff9a24;color:#ffd09a;box-shadow:0 0 0 1px rgba(255,154,36,.22),0 0 12px rgba(255,138,0,.28)}
 .thumb.ph-lazy{background:#e8ecf5}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
+.tcourt{margin-top:10px;background:#f3efe6;border-radius:16px;padding:6px;box-shadow:0 10px 26px -14px rgba(0,0,0,.6)}
+#t-board svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#t-board svg.drawing{cursor:crosshair}.pc{cursor:grab}
+.swts{display:inline-flex;gap:7px;margin-left:4px}.swt{width:26px;height:26px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1.5px rgba(255,255,255,.35);cursor:pointer;padding:0}.swt.on{border-color:#fff;box-shadow:0 0 0 2px #ffc400}
+.tleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:10px;font-size:12px;color:#aeb9d8}.tleg i{display:inline-block;vertical-align:middle;margin-right:5px}
+.lgr{width:14px;height:12px;border-radius:3px;background:#dc2626}.lgb{width:13px;height:13px;border-radius:50%;background:#2563eb}.lgo{width:12px;height:12px;border-radius:50%;background:#ff8a00}
 .fend{text-align:center;color:#8e9bbd;font-size:12px;padding:14px 0 6px}.fend .btn{width:auto;display:inline-block}
 .pc-top{display:flex;align-items:center;gap:10px}
 .pc-who{flex:1;min-width:0}.pc-who b{display:block;font-size:15px}
@@ -314,6 +321,22 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
     <div id="votes"></div>
   </section>
 
+  <!-- 전술 작전판 -->
+  <section id="v-tactics" class="pg hidden">
+    <div class="sec-h"><h2>전술 작전판</h2></div>
+    <small>말을 끌어서 옮기고, 선을 그려 작전을 설명해 보세요. 하프코트·풀코트 배치는 따로 저장돼요.</small>
+    <div class="pills" id="t-modes"><button class="pill on" data-act="tmode" data-v="half">하프코트</button><button class="pill" data-act="tmode" data-v="full">풀코트</button></div>
+    <div class="tools" id="t-tools">
+      <button class="chp on" data-act="ttool" data-v="move">🖐 말 이동</button><button class="chp" data-act="ttool" data-v="line">➜ 이동선</button><button class="chp" data-act="ttool" data-v="pass">⇢ 패스선</button>
+      <span class="swts"><button class="swt on" data-act="tcolor" data-v="#111827" style="background:#111827" aria-label="검정"></button><button class="swt" data-act="tcolor" data-v="#ff7a00" style="background:#ff7a00" aria-label="주황"></button><button class="swt" data-act="tcolor" data-v="#16a34a" style="background:#16a34a" aria-label="초록"></button></span>
+    </div>
+    <div class="tcourt"><div id="t-board"></div></div>
+    <div class="tools" style="margin-top:10px">
+      <button class="chp" data-act="tundo">↶ 되돌리기</button><button class="chp" data-act="tclear">🧹 선 지우기</button><button class="chp" data-act="treset">🔄 위치 초기화</button><button class="chp" data-act="texport">📷 사진 저장</button>
+    </div>
+    <div class="tleg"><span><i class="lgr"></i> Home 1~5 (빨강)</span><span><i class="lgb"></i> Away 1~5 (파랑)</span><span><i class="lgo"></i> 농구공</span></div>
+  </section>
+
   <!-- 운동 인증 -->
   <section id="v-certify" class="pg hidden">
     <div class="sec-h"><h2>운동 인증</h2></div>
@@ -348,6 +371,7 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-
     <button class="tb2" data-act="tab" data-v="feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 3.6 20.5 11"/><path d="M5.6 9.6V20h12.8V9.6"/><path d="M10 20v-5.6h4V20"/></svg><span>팀 피드</span></button>
     <button class="tb2" data-act="tab" data-v="records"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="f" x="3.5" y="13" width="4.2" height="7.5" rx="1.1"/><rect class="f" x="9.9" y="8.6" width="4.2" height="11.9" rx="1.1"/><rect class="f" x="16.3" y="3.5" width="4.2" height="17" rx="1.1"/></svg><span>기록</span></button>
     <button class="tb2" data-act="tab" data-v="votes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m8.2 10.6 2.2 2.2 4.6-4.8"/><path d="M8.5 16.8h7"/></svg><i class="bdg hidden" id="v-badge"></i><span>투표</span></button>
+    <button class="tb2" data-act="tab" data-v="tactics"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.6"/></svg><span>전술</span></button>
     <button class="tb2" data-act="tab" data-v="certify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2l1.5-2.4h6.6L16.8 8H20a1 1 0 0 1 1 1v9.2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.4" r="3.7"/></svg><span>인증</span></button>
   </nav>
 </div>
@@ -530,10 +554,11 @@ function enterApp(member) {
 function switchTab(t) {
   if (t === "members" && !isCurrentUserAdmin()) t = "feed";
   state.tab = t;
-  ["feed","records","votes","certify","members"].forEach(v => $("v-" + v).classList.toggle("hidden", v !== t));
+  ["feed","records","votes","tactics","certify","members"].forEach(v => $("v-" + v).classList.toggle("hidden", v !== t));
   document.querySelectorAll('[data-act="tab"]').forEach(b => b.classList.toggle("on", b.dataset.v === t));
   window.scrollTo(0, 0);
   renderAll();
+  if (t === "tactics") renderTactics();   // 작전판은 서버 자료가 필요 없어서 탭을 열 때만 그려요(끌어 옮기는 중 화면이 다시 그려지지 않게)
 }
 function renderAll() {
   if (!state.me) return;
@@ -1385,6 +1410,118 @@ async function deleteVote(id) {
   } catch (e) { showErr(`투표 삭제 실패 (${e.code || e.message})`); }
 }
 
+/* ---------- 전술 작전판 ---------- */
+const TAC_KEY = "kgbTactics2", TAC_W = 500, TAC_H = { half: 468, full: 916 };
+const TAC_IDS = ["h1", "h2", "h3", "h4", "h5", "a1", "a2", "a3", "a4", "a5"];   // h=Home(빨강), a=Away(파랑)
+const tacDefault = mode => mode === "half"
+  ? { a1: [250, 318], a2: [100, 250], a3: [400, 250], a4: [370, 130], a5: [130, 120], h1: [272, 290], h2: [126, 228], h3: [376, 228], h4: [340, 112], h5: [162, 104], b: [80, 268] }
+  : { a1: [250, 580], a2: [110, 640], a3: [390, 640], a4: [175, 745], a5: [325, 745], h1: [250, 340], h2: [110, 280], h3: [390, 280], h4: [175, 185], h5: [325, 185], b: [250, 458] };
+const tac = (() => {
+  let j = null; try { j = JSON.parse(localStorage.getItem(TAC_KEY) || "null"); } catch {}
+  const board = m => (j && j.boards && j.boards[m] && j.boards[m].pos) ? { pos: { ...tacDefault(m), ...j.boards[m].pos }, strokes: Array.isArray(j.boards[m].strokes) ? j.boards[m].strokes : [] } : { pos: tacDefault(m), strokes: [] };
+  return { mode: j && j.mode === "full" ? "full" : "half", tool: "move", color: "#111827", boards: { half: board("half"), full: board("full") } };
+})();
+const tacSave = () => { try { localStorage.setItem(TAC_KEY, JSON.stringify({ mode: tac.mode, boards: tac.boards })); } catch {} };
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+function tacHalfLines() {   // 골대가 위쪽에 있는 한쪽 코트 선 (FIBA 규격 비율)
+  return `<g fill="none" stroke="#9aa6bd" stroke-width="2.2" stroke-linecap="round">
+    <rect x="171.6" y="10" width="156.8" height="185.6"/>
+    <path d="M192.4 195.6A57.6 57.6 0 0 0 307.6 195.6"/><path d="M192.4 195.6A57.6 57.6 0 0 1 307.6 195.6" stroke-dasharray="6 6"/>
+    <path d="M38.8 10V105.7A216 216 0 0 0 461.2 105.7V10"/><path d="M210 48.4V60.4A40 40 0 0 0 290 60.4V48.4"/>
+    <path d="M221.2 48.4H278.8" stroke="#475569" stroke-width="3.5"/><circle cx="250" cy="60.4" r="7.2" stroke="#ff7a00" stroke-width="3"/></g>`;
+}
+function tacCourt(mode) {
+  const bg = `<rect width="500" height="${TAC_H[mode]}" fill="#f3efe6"/>`;
+  if (mode === "half") return bg + `<g fill="none" stroke="#9aa6bd" stroke-width="2.2"><rect x="10" y="10" width="480" height="448" rx="3"/><path d="M192.4 458A57.6 57.6 0 0 1 307.6 458"/></g>` + tacHalfLines()
+    + `<text x="24" y="32" font-size="12" font-weight="700" fill="#64748b">BASELINE</text><text x="476" y="32" font-size="12" font-weight="700" fill="#64748b" text-anchor="end">공격 방향 ↑</text>`;
+  return bg + `<g fill="none" stroke="#9aa6bd" stroke-width="2.2"><rect x="10" y="10" width="480" height="896" rx="3"/><path d="M10 458H490"/><circle cx="250" cy="458" r="57.6"/></g>`
+    + tacHalfLines() + `<g transform="translate(0 916) scale(1 -1)">${tacHalfLines()}</g>`;
+}
+function tacPiece(id, x, y) {
+  const at = `data-pc="${id}" class="pc" transform="translate(${x} ${y})" style="touch-action:none"`, n = id.slice(1);
+  if (id === "b") return `<g ${at}><circle r="26" fill="transparent"/><circle r="11" fill="#ff8a00" stroke="#1c1917" stroke-width="1.6"/><path d="M-11 0H11M0-11V11M-7.8-7.8Q0 0-7.8 7.8M7.8-7.8Q0 0 7.8 7.8" fill="none" stroke="#1c1917" stroke-width="1.2"/></g>`;
+  if (id[0] === "a") return `<g ${at}><circle r="32" fill="transparent"/><circle r="25" fill="none" stroke="#2563eb" stroke-opacity=".35" stroke-width="3"/><circle r="20" fill="#2563eb" stroke="#fff" stroke-width="2.5"/><text y="0" dy=".35em" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">${n}</text></g>`;
+  return `<g ${at}><rect x="-30" y="-28" width="60" height="56" fill="transparent"/><rect x="-22" y="-19" width="44" height="38" rx="8" fill="#dc2626" stroke="#fff" stroke-width="2.5"/><text y="0" dy=".35em" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">${n}</text></g>`;
+}
+function tacStroke(s) {   // 저장된 값은 믿지 않고 색·좌표를 다시 검사해서 그려요
+  const p = (Array.isArray(s.p) ? s.p : []).map(q => [Number(q[0]), Number(q[1])]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]));
+  if (p.length < 2) return "";
+  const c = /^#[0-9a-f]{6}$/i.test(s.c) ? s.c : "#111827", [ex, ey] = p[p.length - 1];
+  let k = p.length - 2; while (k > 0 && Math.hypot(ex - p[k][0], ey - p[k][1]) < 14) k--;
+  const a = Math.atan2(ey - p[k][1], ex - p[k][0]), pt = ang => `${(ex + 15 * Math.cos(ang)).toFixed(1)},${(ey + 15 * Math.sin(ang)).toFixed(1)}`;
+  return `<g stroke="${c}" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M${p.map(q => q[0] + " " + q[1]).join("L")}"${s.t === "pass" ? ' stroke-dasharray="10 9"' : ""}/><polygon points="${ex},${ey} ${pt(a + Math.PI - 0.5)} ${pt(a + Math.PI + 0.5)}" fill="${c}" stroke-width="1"/></g>`;
+}
+function tacSvg() {   // 화면 표시와 사진 저장에 같은 그림을 써요
+  const m = tac.mode, b = tac.boards[m], pos = b.pos;
+  return `<svg id="t-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TAC_W} ${TAC_H[m]}" font-family="-apple-system,'Noto Sans KR',sans-serif">${tacCourt(m)}
+    <g id="t-strokes">${b.strokes.map(tacStroke).join("")}</g><g id="t-live"></g>
+    <g id="t-players">${TAC_IDS.map(id => tacPiece(id, ...pos[id])).join("")}</g><g id="t-ball">${tacPiece("b", ...pos.b)}</g></svg>`;
+}
+function renderTactics() {
+  $("t-board").innerHTML = tacSvg();
+  $("t-svg").classList.toggle("drawing", tac.tool !== "move");
+  document.querySelectorAll('[data-act="tmode"]').forEach(x => x.classList.toggle("on", x.dataset.v === tac.mode));
+  document.querySelectorAll('[data-act="ttool"]').forEach(x => x.classList.toggle("on", x.dataset.v === tac.tool));
+  document.querySelectorAll('[data-act="tcolor"]').forEach(x => x.classList.toggle("on", x.dataset.v === tac.color));
+}
+let tDrag = null;
+function tacPt(e) { const svg = $("t-svg"), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+function tacDown(e) {
+  const svg = $("t-svg"); if (!svg || !svg.contains(e.target)) return;
+  const [px, py] = tacPt(e);
+  if (tac.tool === "move") {
+    const g = e.target.closest("[data-pc]"); if (!g) return;
+    const id = g.dataset.pc, [x, y] = tac.boards[tac.mode].pos[id];
+    tDrag = { kind: "piece", id, g, dx: x - px, dy: y - py }; g.parentNode.appendChild(g);   // 잡은 말을 맨 위로
+  } else tDrag = { kind: "line", pts: [[px, py]] };
+  try { svg.setPointerCapture(e.pointerId); } catch {}
+  if (e.preventDefault) e.preventDefault();
+}
+function tacMove(e) {
+  if (!tDrag) return; const [px, py] = tacPt(e), d = tDrag;
+  if (d.kind === "piece") { d.x = clampN(px + d.dx, 16, TAC_W - 16); d.y = clampN(py + d.dy, 16, TAC_H[tac.mode] - 16); d.g.setAttribute("transform", `translate(${d.x.toFixed(1)} ${d.y.toFixed(1)})`); }
+  else { const l = d.pts[d.pts.length - 1]; if (Math.hypot(px - l[0], py - l[1]) >= 4) { d.pts.push([px, py]); $("t-live").innerHTML = tacStroke({ t: tac.tool, c: tac.color, p: d.pts }); } }
+}
+function tacUp() {
+  if (!tDrag) return; const d = tDrag; tDrag = null;
+  if (d.kind === "piece") { if (d.x !== undefined) tac.boards[tac.mode].pos[d.id] = [Math.round(d.x), Math.round(d.y)]; }
+  else {
+    $("t-live").innerHTML = "";
+    const len = d.pts.reduce((s, q, i) => i ? s + Math.hypot(q[0] - d.pts[i - 1][0], q[1] - d.pts[i - 1][1]) : 0, 0);
+    if (d.pts.length >= 2 && len >= 14) {   // 너무 짧은 선(실수로 찍힌 점)은 무시
+      const sts = tac.boards[tac.mode].strokes; sts.push({ t: tac.tool, c: tac.color, p: d.pts.map(q => [Math.round(q[0]), Math.round(q[1])]) }); if (sts.length > 80) sts.shift();
+      $("t-strokes").innerHTML = sts.map(tacStroke).join("");
+    }
+  }
+  tacSave();
+}
+function setupTactics() {
+  const b = $("t-board");
+  b.addEventListener("pointerdown", tacDown); b.addEventListener("pointermove", tacMove);
+  b.addEventListener("pointerup", tacUp); b.addEventListener("pointercancel", tacUp);
+  b.addEventListener("touchstart", e => { if (tac.tool !== "move" || (e.target.closest && e.target.closest("[data-pc]"))) e.preventDefault(); }, { passive: false });   // 말을 잡거나 선을 그을 때는 화면이 같이 스크롤되지 않게
+}
+async function tacClear() {
+  const b = tac.boards[tac.mode]; if (!b.strokes.length) return;
+  if (!(await askConfirm({ title: "그린 선을 모두 지울까요?", ok: "지우기", danger: true, icon: "🧹" }))) return;
+  b.strokes = []; tacSave(); renderTactics();
+}
+async function tacReset() {
+  if (!(await askConfirm({ title: "말 위치를 처음 배치로 되돌릴까요?", msg: "그려 둔 선은 그대로 남아요.", ok: "되돌리기", icon: "🔄" }))) return;
+  tac.boards[tac.mode].pos = tacDefault(tac.mode); tacSave(); renderTactics();
+}
+async function tacExport() {   // 작전판을 사진(PNG)으로 저장하거나 카카오톡 등으로 바로 공유
+  try {
+    const m = tac.mode, W = 1000, H = Math.round(W * TAC_H[m] / TAC_W), img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(tacSvg().replace("<svg ", `<svg width="${W}" height="${H}" `)); });
+    const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(img, 0, 0, W, H);
+    const blob = await new Promise(r => c.toBlob(r, "image/png")), file = new File([blob], `KGB-전술-${m === "half" ? "하프" : "풀"}코트.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "KGB 전술" }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast("사진으로 저장했어요.");
+  } catch (e) { showErr("사진으로 저장하지 못했어요. 화면을 캡처해 주세요."); }
+}
+
 /* ---------- 기록 / 통계 ---------- */
 const RANK_PER = 5, CHART_PER = 10;   // 랭킹은 한 페이지 5명, 그래프는 10명
 function clampPage(key, total, per) { const max = Math.max(0, Math.ceil(total / per) - 1); state.pg[key] = Math.min(Math.max(0, state.pg[key] || 0), max); return state.pg[key]; }
@@ -1545,6 +1682,11 @@ const acts = {
   tab: d => switchTab(d.v), period: d => { state.period = d.v; state.pg.rank = 0; state.pg.ovr = 0; renderRecords(); },
   pg: d => { state.pg[d.k] = (state.pg[d.k] || 0) + Number(d.d); if (d.k === "chart") renderMonthly(); else renderRecords(); },
   ftype: d => { state.fType = d.v; onFeedFilterChange(); },
+  tmode: d => { tac.mode = d.v === "full" ? "full" : "half"; tacSave(); renderTactics(); },
+  ttool: d => { tac.tool = ["line", "pass"].includes(d.v) ? d.v : "move"; renderTactics(); },
+  tcolor: d => { if (/^#[0-9a-f]{6}$/i.test(d.v)) tac.color = d.v; renderTactics(); },
+  tundo: () => { const st = tac.boards[tac.mode].strokes; if (st.length) { st.pop(); tacSave(); renderTactics(); } },
+  tclear: tacClear, treset: tacReset, texport: tacExport,
   feedmore: () => { state.feedHold = false; loadMore(); }, recRefresh: () => { state.rec.stale = true; state.rec.retryAt = 0; renderRecords(); }, migPhotos: migratePhotos,
   frange: d => { const f = new Date(); f.setDate(f.getDate() - (Number(d.v) - 1)); state.from = ymd(f); state.to = today(); syncFilterInputs(); onFeedFilterChange(); },
   // 올해 필터는 날짜 범위만 초기화하고 키워드·운동 종류 조건은 유지합니다.
@@ -1592,7 +1734,7 @@ $("wo-type").innerHTML = TYPES.map(([t, e]) => `<button type="button" class="tp"
 $("wo-date").value = today(); syncFilterInputs(); selType("농구");
 if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|; wv\)/i.test(navigator.userAgent)) $("inapp").classList.remove("hidden");
 if (isIOS) $("ios-hint").classList.remove("hidden");
-setupFeedObserver();
+setupFeedObserver(); setupTactics();
 gate("check");
 /* 1분마다: 남은 시간 갱신, 월요일 07:00이 지나면 새 정기운동 투표 생성 */
 setInterval(() => { if (!state.me) return; ensureWeekly(); syncVoteBadge(); const a = document.activeElement; if (state.tab === "votes" && !(a && /INPUT|TEXTAREA/.test(a.tagName))) renderVotes(); }, 60000);
